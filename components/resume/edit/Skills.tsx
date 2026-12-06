@@ -1,5 +1,6 @@
 import { Plus, X } from "lucide-react";
 import { Resume } from "@/types/resume";
+import { useMemo } from "react";
 
 export default function Skills({
   skills,
@@ -19,6 +20,8 @@ export default function Skills({
       "skills",
       skills.filter((_, idx) => idx !== i)
     );
+
+  useMemo(() => {}, [skills]);
 
   return (
     <div className="space-y-3">

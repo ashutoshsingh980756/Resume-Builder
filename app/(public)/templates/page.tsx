@@ -45,7 +45,7 @@ export default function TemplateListPage() {
               />
 
               <div className="h-80 overflow-hidden bg-gray-100 flex items-center justify-center select-none">
-                <div className="w-[896px] shrink-0 scale-[0.23] pointer-events-none shadow-lg">
+                <div className="w-[896px] shrink-0 scale-[0.35] pointer-events-none shadow-lg">
                   <Preview data={resumeMockData} />
                 </div>
               </div>

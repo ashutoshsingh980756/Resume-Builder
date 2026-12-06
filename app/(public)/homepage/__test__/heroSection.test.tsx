@@ -6,7 +6,7 @@ describe("Hero section", () => {
     render(<HeroSection />);
     expect(screen.getByText("Fast. Easy. Effective.")).toBeInTheDocument();
     expect(
-      screen.getByText("Zety. The Best CV Maker Online.")
+      screen.getByText("ResumeMind. The Best CV Maker Online."),
     ).toBeInTheDocument();
     // expect(screen.getByText("Create new CV")).toBeInTheDocument();
     const newCV = screen.getByRole("link", { name: "Create new CV" });

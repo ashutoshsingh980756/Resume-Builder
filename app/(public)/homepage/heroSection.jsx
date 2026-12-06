@@ -9,12 +9,12 @@ const HeroSection = () => {
         <div className="w-full md:w-1/2 px-6 text-center md:text-left">
           <p>Fast. Easy. Effective.</p>
           <h1 className="text-4xl md:text-5xl font-bold mb-6">
-            Zety. The Best CV Maker Online.
+            ResumeMind. The Best CV Maker Online.
           </h1>
           <p className="text-gray-600 text-lg mb-6">
             Whether you want to build a new CV from scratch or improve an
-            existing one, let Zety help you present your work life, personality,
-            and skills on a CV that stands out.
+            existing one, let <b>ResumeMind</b> help you present your work life,
+            personality, and skills on a CV that stands out.
           </p>
           <Link
             href="/templates"
