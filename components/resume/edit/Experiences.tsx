@@ -10,7 +10,10 @@ export default function Experiences({
   experience: Experience[];
   update: <K extends keyof Resume>(field: K, value: Resume[K]) => void;
 }) {
-  const addExperience = () =>
+  const addExperience = () => {
+    const lastExperience = document.querySelector(
+      ".experience-section:last-child",
+    );
     update("experience", [
       ...experience,
       {
@@ -22,10 +25,17 @@ export default function Experiences({
         role: "",
       },
     ]);
+    if (lastExperience) {
+      lastExperience.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  };
   const updateExperience = (
     i: number,
     key: keyof Resume["experience"][number],
-    value: string
+    value: string,
   ) => {
     const next = [...experience];
     next[i] = { ...next[i], [key]: value };
@@ -34,7 +44,7 @@ export default function Experiences({
   const removeExperience = (i: number) =>
     update(
       "experience",
-      experience.filter((_, idx) => idx !== i)
+      experience.filter((_, idx) => idx !== i),
     );
 
   return (
@@ -53,7 +63,7 @@ export default function Experiences({
       {experience.map((exp, i) => (
         <div
           key={i}
-          className="border border-gray-200 rounded-xl p-4 space-y-3 bg-gray-50/60"
+          className="border border-gray-200 rounded-xl p-4 space-y-3 bg-gray-50/60 experience-section"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
@@ -61,24 +71,28 @@ export default function Experiences({
               placeholder="Job Title"
               value={exp.jobTitle}
               onChange={(e) => updateExperience(i, "jobTitle", e.target.value)}
+              id={`jobTitle-${i}`}
             />
             <input
               className={inputClass}
               placeholder="Company"
               value={exp.company}
               onChange={(e) => updateExperience(i, "company", e.target.value)}
+              id={`company-${i}`}
             />
             <input
               className={inputClass}
               placeholder="Start date"
               value={exp.startDate}
               onChange={(e) => updateExperience(i, "startDate", e.target.value)}
+              id={`startDate-${i}`}
             />
             <input
               className={inputClass}
               placeholder="End date"
               value={exp.endDate}
               onChange={(e) => updateExperience(i, "endDate", e.target.value)}
+              id={`endDate-${i}`}
             />
           </div>
 
@@ -87,6 +101,7 @@ export default function Experiences({
             placeholder="Role"
             value={exp.role}
             onChange={(e) => updateExperience(i, "role", e.target.value)}
+            id={`role-${i}`}
           />
 
           <div>
@@ -113,6 +128,7 @@ export default function Experiences({
               onChange={(e) =>
                 updateExperience(i, "description", e.target.value)
               }
+              id={`description-${i}`}
             />
           </div>
 

@@ -1,6 +1,6 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-
+import { DatePickerProvider } from "./components/DatePickerProvider";
 
 export default function PublicLayout({
   children,
@@ -9,9 +9,11 @@ export default function PublicLayout({
 }>) {
   return (
     <>
+      <DatePickerProvider>
         <Header />
         <main>{children}</main>
         <Footer />
-      </>
+      </DatePickerProvider>
+    </>
   );
 }

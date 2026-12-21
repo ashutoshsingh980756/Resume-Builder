@@ -3,9 +3,10 @@
 import { useSearchParams } from "next/navigation";
 import { resumeMockData } from "@/app/data/resumeMockData";
 import { toCapitalized } from "@/utils/stringHelpers";
-import { useState } from "react";
+import { useState, useRef } from "react";
+import { useReactToPrint } from "react-to-print";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Printer } from "lucide-react";
 import ResumeEditor from "@/components/resume/ResumeEditor";
 import ResumeViewer from "@/components/resume/ResumeViewer";
 
@@ -14,6 +15,11 @@ export default function PageWrapper() {
   const templateId = searchParams.get("template");
   const [resumeData, setResumeData] = useState(resumeMockData);
   const templateName = toCapitalized(templateId || "classic");
+  const contentRef = useRef<HTMLDivElement>(null);
+  const handlePrint = useReactToPrint({
+    contentRef,
+    documentTitle: "My_Document", // Default filename when saving as PDF
+  });
 
   return (
     <div className="max-w-7xl mx-auto">
@@ -25,7 +31,8 @@ export default function PageWrapper() {
           <ArrowLeft size={15} /> Back to templates
         </Link>
         <p className="text-sm text-gray-500">
-          Editing <span className="font-semibold text-gray-900">{templateName}</span>{" "}
+          Editing{" "}
+          <span className="font-semibold text-gray-900">{templateName}</span>{" "}
           template
         </p>
       </div>
@@ -43,8 +50,19 @@ export default function PageWrapper() {
               <span className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
               <span className="w-2.5 h-2.5 rounded-full bg-green-400" />
               <span className="ml-2 text-xs text-gray-500">Live preview</span>
+              <button
+                className="ml-auto text-xs text-gray-500 cursor-pointer"
+                onClick={handlePrint}
+                type="button"
+              >
+                <Printer size={13} className="inline-block mr-1" />
+                Print
+              </button>
             </div>
-            <div className="p-6 max-h-[calc(100vh-9rem)] overflow-y-auto">
+            <div
+              className="p-6 max-h-[calc(100vh-9rem)] overflow-y-auto"
+              ref={contentRef}
+            >
               <ResumeViewer template={templateId} data={resumeData} />
             </div>
           </div>

@@ -1,4 +1,7 @@
 import { Plus, Trash2 } from "lucide-react";
+import dayjs from "dayjs";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+
 import { Education, Resume } from "@/types/resume";
 import { inputClass } from "../ResumeEditor";
 
@@ -9,7 +12,10 @@ export default function Educations({
   education: Education[];
   update: <K extends keyof Resume>(field: K, value: Resume[K]) => void;
 }) {
-  const addEducation = () =>
+  const addEducation = () => {
+    const lastEducation = document.querySelector(
+      ".education-section:last-child",
+    );
     update("education", [
       ...education,
       {
@@ -21,10 +27,17 @@ export default function Educations({
         description: "",
       },
     ]);
+    if (lastEducation) {
+      lastEducation.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  };
   const updateEducation = (
     i: number,
     key: keyof Resume["education"][number],
-    value: string
+    value: string,
   ) => {
     const next = [...education];
     next[i] = { ...next[i], [key]: value };
@@ -33,7 +46,7 @@ export default function Educations({
   const removeEducation = (i: number) =>
     update(
       "education",
-      education.filter((_, idx) => idx !== i)
+      education.filter((_, idx) => idx !== i),
     );
 
   return (
@@ -52,7 +65,8 @@ export default function Educations({
       {education.map((edu, i) => (
         <div
           key={i}
-          className="border border-gray-200 rounded-xl p-4 space-y-3 bg-gray-50/60"
+          className="border border-gray-200 rounded-xl p-4 space-y-3 bg-gray-50/60 education-section"
+          id={`education-section-${i}`}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
@@ -60,6 +74,7 @@ export default function Educations({
               placeholder="Degree"
               value={edu.degree}
               onChange={(e) => updateEducation(i, "degree", e.target.value)}
+              id={`degree-${i}`}
             />
             <input
               className={inputClass}
@@ -68,18 +83,51 @@ export default function Educations({
               onChange={(e) =>
                 updateEducation(i, "institution", e.target.value)
               }
+              id={`institution-${i}`}
             />
-            <input
-              className={inputClass}
-              placeholder="Start date"
-              value={edu.startDate}
-              onChange={(e) => updateEducation(i, "startDate", e.target.value)}
+            <DatePicker
+              label="Start date"
+              value={edu.startDate ? dayjs(edu.startDate) : null}
+              onChange={(newValue) =>
+                updateEducation(
+                  i,
+                  "startDate",
+                  newValue && newValue.isValid()
+                    ? newValue.format("YYYY-MM-DD")
+                    : "",
+                )
+              }
+              slotProps={{
+                textField: {
+                  id: `startDate-${i}`,
+                  className: inputClass,
+
+                  size: "small",
+                  fullWidth: true,
+                },
+              }}
             />
-            <input
-              className={inputClass}
-              placeholder="End date"
-              value={edu.endDate}
-              onChange={(e) => updateEducation(i, "endDate", e.target.value)}
+            <DatePicker
+              label="End date"
+              value={edu.endDate ? dayjs(edu.endDate) : null}
+              onChange={(newValue) =>
+                updateEducation(
+                  i,
+                  "endDate",
+                  newValue && newValue.isValid()
+                    ? newValue.format("YYYY-MM-DD")
+                    : "",
+                )
+              }
+              slotProps={{
+                textField: {
+                  id: `endDate-${i}`,
+                  className: inputClass,
+
+                  size: "small",
+                  fullWidth: true,
+                },
+              }}
             />
           </div>
 
@@ -88,6 +136,7 @@ export default function Educations({
             placeholder="School"
             value={edu.school}
             onChange={(e) => updateEducation(i, "school", e.target.value)}
+            id={`school-${i}`}
           />
 
           <textarea
@@ -95,9 +144,8 @@ export default function Educations({
             rows={3}
             placeholder="Description (optional)"
             value={edu.description}
-            onChange={(e) =>
-              updateEducation(i, "description", e.target.value)
-            }
+            onChange={(e) => updateEducation(i, "description", e.target.value)}
+            id={`description-${i}`}
           />
 
           <div className="text-right">
