@@ -1,25 +1,23 @@
+import GuestLinks from "./auth/GuestLinks";
 import Link from "next/link";
+import { currentUser } from "@/lib/session";
+import LogoutButton from "./auth/LogoutButton";
 
-const NavBar = () => {
-    return (
-        <nav>
-            <div className="space-x-4">
-                <Link href="/about" className="hover:underline">
-                    About
-                </Link>
-                <Link href="/contact" className="hover:underline">
-                    Contact
-                </Link>
-                
-                <Link href="/login" className="hover:underline">
-                    Login
-                </Link>
-                <Link href="/register" className="hover:underline">
-                    Register
-                </Link>
-            </div>
-        </nav>
-    )
+export default async function NavBar() {
+  const user = await currentUser();
+
+  return (
+    <nav className="flex flex-wrap gap-4">
+      <Link href="/about" className="hover:underline">About</Link>
+      <Link href="/contact" className="hover:underline">Contact</Link>
+      {user ? (
+        <>
+          <Link href="/dashboard" className="hover:underline">Dashboard</Link>
+          <LogoutButton />
+        </>
+      ) : (
+        <GuestLinks />
+      )}
+    </nav>
+  );
 }
-
-export default NavBar;

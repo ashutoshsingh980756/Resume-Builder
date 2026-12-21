@@ -1,8 +1,10 @@
+import { authPath } from "@/lib/auth-paths";
 import resume from "../../../public/ajay-singh-resume.avif";
 import Image from "next/image";
 import Link from "next/link";
 
-const HeroSection = () => {
+const HeroSection = ({ signedIn }) => {
+  const destination = (path) => signedIn ? path : authPath("/login", path);
   return (
     <section>
       <div className="max-w-7xl mx-auto px-4 py-10 flex flex-col-reverse md:flex-row justify-between gap-10">
@@ -17,13 +19,13 @@ const HeroSection = () => {
             personality, and skills on a CV that stands out.
           </p>
           <Link
-            href="/templates"
+            href={destination("/templates")}
             className="text-white bg-yellow-400 hover:bg-yellow-500 focus:outline-none focus:ring-4 focus:ring-yellow-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:focus:ring-yellow-900"
           >
             Create new CV
           </Link>
           <Link
-            href="#get-started"
+            href={destination("/upload")}
             className="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-full text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700"
           >
             Improve my CV

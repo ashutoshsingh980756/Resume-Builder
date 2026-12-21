@@ -31,25 +31,43 @@ npm install
 
 ### 2. Set up environment variables
 
-Copy the example file and add your own Gemini API key (free tier available at [aistudio.google.com](https://aistudio.google.com) → "Get API key"):
+Use Node.js 22.19 or later in the 22.x series. Copy missing keys from `.env.example` without overwriting existing secrets. The Gemini writing assistant uses `GOOGLE_GENERATIVE_AI_API_KEY`, separate from the Google OAuth credentials.
 
-```bash
-cp .env.example .env.local
+### 3. Local registration and login
+
+With PostgreSQL tools (`initdb`, `pg_ctl`, `psql`, `createdb`) on your PATH, run these commands from the project root.
+
+```sh
+npx prisma generate
+npm run db:local
+npm run dev
 ```
 
-```
-GOOGLE_GENERATIVE_AI_API_KEY=your_key_here
-```
+Open [Register](http://localhost:3000/register). Local password signup signs you in immediately. Use [Login](http://localhost:3000/login) after signing out. No mail provider or Google credentials are required. Email addresses remain unverified. Password recovery needs a configured mail provider.
 
-> Only `gemini-*` models are used — no backend/Python needed, the AI calls run through Next.js API routes.
+The database runs through a private Unix socket under the ignored `.local-db/` directory. Run `npm run db:stop` to stop it and `npm run db:local` to start it again after a restart. Data persists across restarts. The setup script migrates only this database and creates `.env.development.local` if absent. Existing files are preserved. Restart Next.js after changing the environment. With both services running, `node --test tests/local-auth.mjs` checks the local flow with a disposable user.
 
-### 3. Generate the Prisma client
+To test on your private network, set `LOCAL_AUTH_ORIGIN` in `.env.development.local` to the exact network URL printed by Next.js, including the port. Keep `BETTER_AUTH_URL` on localhost. Update the network URL if your IP changes and restart the development server. Use disposable accounts for LAN tests over HTTP.
+
+The local exception requires development mode, `LOCAL_PASSWORD_AUTH=true`, a localhost application URL and the project-specific database URL. Production still requires verified email.
+
+### Optional Google sign-in and verified email environments
+
+1. Set `DATABASE_URL` to the intended PostgreSQL database. Prisma CLI reads `.env` and Next.js prioritizes `.env.local`. Keep one definition in `.env` or export the same URL to both processes. Check the target before migrating.
+2. Set `BETTER_AUTH_URL=http://localhost:3000` and generate a private `BETTER_AUTH_SECRET` with `openssl rand -base64 32`. Keep it stable across deployments.
+3. For Google sign-in, configure the consent screen and create a **Web application** OAuth client in [Google Cloud](https://console.cloud.google.com/auth/clients). Add your test users if the app is in testing mode. Register the exact redirect URI `http://localhost:3000/api/auth/callback/google`. For production use a separate client with your HTTPS origin and the same callback path.
+4. Save `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local` or the deployment secret store. Never prefix these settings with NEXT_PUBLIC_.
+5. For password accounts, set `RESEND_API_KEY` and `EMAIL_FROM` using a verified sender in Resend. Verification and password reset links expire after 30 minutes. Passwords must contain 5 to 124 characters. Sign in again to resend verification for an unverified account. Google and password authentication are independently enabled and accounts are not automatically linked.
+6. Generate the client and apply the migration to a new database or an existing database with compatible Prisma migration history.
 
 ```bash
 npx prisma generate
+npx prisma migrate deploy
 ```
 
-A `DATABASE_URL` (PostgreSQL) is only required once you start using features that hit the database — the current schema has no models defined yet, so this step just satisfies the `@prisma/client` import.
+Restart the app after configuration changes. Visit `/register` or `/login`, continue with Google, check the dashboard, sign out and confirm that revisiting `/dashboard` redirects to login. Repeat with the same identity to check returning sign-in. Missing provider credentials disable the corresponding option.
+
+For integration tests, migrate an isolated PostgreSQL database and set `TEST_DATABASE_URL` to its URL before running `node --test tests/google-auth.mjs`. These tests use synthetic credentials and do not complete a live Google consent flow.
 
 ### 4. Run the dev server
 
@@ -69,10 +87,10 @@ npm test
 
 ```
 app/
-  (public)/            Marketing pages — homepage, template gallery
-  (auth)/               Logged-in app shell
-    login/, register/   Auth forms (UI only — not wired to a backend yet)
-    dashboard/           Placeholder
+  (public)/            Homepage and session-protected template gallery
+  (auth)/               App shell with Google authentication
+    login/, register/   Email/password and Google sign-in and registration
+    dashboard/           Session-protected welcome page
     upload/               Placeholder — intended for AI resume parsing (see Known Limitations)
     resumes/
       new/                 Resume editor + live preview (the main flow)
@@ -90,19 +108,19 @@ components/
     edit/                  Sub-forms: Skills, Experiences, Educations
     templates/             Classic / Modern / Creative resume layouts
 
-lib/        Prisma client, auth helpers (scaffolded), resume parser (scaffolded)
+lib/        Prisma client, Better Auth and session helpers, resume parser (scaffolded)
 types/      Resume, Experience, Education types
 utils/      Template registry, string helpers, validation (scaffolded)
-prisma/     Schema (no models defined yet)
+prisma/     Authentication schema and migrations
 ```
 
 ## Known Limitations / In Progress
 
 This is an active learning project — some pieces are intentionally scaffolded but not yet functional:
 
-- **Auth** — `login`/`register` pages have working form validation (Zod) but don't call a real backend yet; `lib/auth.ts` is empty
+- **Auth** — Email/password with verification outside local development and optional Google SSO. The dashboard, template gallery, new resume editor and upload page require a session. After authentication, Create new CV opens the gallery and Improve my CV opens the upload placeholder. Direct editor links retain the selected template. The demo users API and AI endpoint remain public.
 - **Resume upload/parsing** — `app/(auth)/upload` route and `lib/resume-parser.ts` exist as placeholders for an AI-powered resume-to-JSON parser (not implemented yet)
-- **Persistence** — `prisma/schema.prisma` has no models yet; resume data currently lives only in client-side React state (`useState`), nothing is saved
+- **Persistence** — `prisma/schema.prisma` has no resume model yet; resume data currently lives only in client-side React state (`useState`), nothing is saved
 - **`resumes/[resumeId]/edit` and `/preview`** — placeholder pages, not implemented
 
 ## AI Feature Notes

@@ -1,10 +1,12 @@
+import { currentUser } from "@/lib/session";
 import HeroSection from "./homepage/heroSection";
 import PickTemplate from "./homepage/pickTemplate";
 
-export default function Home() {
+export default async function Home() {
+  const user = await currentUser();
   return (
     <>
-      <HeroSection />
+      <HeroSection signedIn={Boolean(user)} />
       <PickTemplate />
     </>
   );
