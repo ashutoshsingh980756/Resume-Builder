@@ -4,14 +4,17 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
     "test": "jest",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "db:local": "sh scripts/local-db.sh",
+    "db:stop": "sh scripts/local-db.sh stop"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.107",
+    "@better-auth/prisma-adapter": "^1.7.31",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@hookform/resolvers": "^5.2.2",
@@ -19,6 +22,7 @@
     "@mui/x-date-pickers": "^9.20.0",
     "@prisma/client": "^6.16.2",
     "ai": "^7.0.155",
+    "better-auth": "^1.7.31",
     "dayjs": "^1.11.23",
     "lucide-react": "^0.541.0",
     "next": "15.4.10",
@@ -33,6 +37,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
+    "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.6.4",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",

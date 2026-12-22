@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/session";
 import Link from "next/link";
 
 import { templates } from "@/app/data/templates";
@@ -18,7 +19,8 @@ const ACCENTS = {
   creative: "bg-gradient-to-r from-blue-500 to-purple-600",
 } as const;
 
-export default function TemplateListPage() {
+export default async function TemplateListPage() {
+  await requireUser("/templates");
   return (
     <div className="max-w-6xl mx-auto py-16 px-4">
       <div className="text-center mb-12">
