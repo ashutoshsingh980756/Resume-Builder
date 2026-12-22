@@ -21,7 +21,8 @@ export default async function AuthPage({
   const needsLink = error === "account_not_linked";
   const register = mode === "register";
   const recovery = mode === "forgot" || mode === "reset";
-  const needsMail = recovery || !localPasswordAuth;
+  const googleFirst = googleConfigured && !localPasswordAuth && !mailConfigured;
+  const needsMail = recovery || (!localPasswordAuth && (register || !googleConfigured));
   const missing = process.env.NODE_ENV === "development" ? [
     !process.env.DATABASE_URL && "DATABASE_URL",
     !process.env.BETTER_AUTH_URL && "BETTER_AUTH_URL",
@@ -58,7 +59,12 @@ export default async function AuthPage({
           </p>
         )}
         {error && !needsLink && !failed && <p role="alert">This link is invalid or expired. Please try again.</p>}
-        <PasswordForm
+        {googleFirst && !recovery && (
+          <p className="mt-3 text-sm text-gray-600">
+            {register ? "Continue with Google to verify your email. Then set a password on your dashboard." : "No password yet? Sign in with Google, then set one on your dashboard."}
+          </p>
+        )}
+        {!(googleFirst && register) && <PasswordForm
           destination={destination}
           setupHint={setupHint}
           mode={mode}
@@ -66,12 +72,12 @@ export default async function AuthPage({
           local={localPasswordAuth}
           canRecover={mailConfigured}
           enabled={Boolean(auth && (!needsMail || mailConfigured))}
-        />
+        />}
         {!recovery && (
           <>
-            <div className="my-5 flex items-center gap-3 text-sm text-gray-500">
+            {googleFirst && register ? <div className="mt-5" /> : <div className="my-5 flex items-center gap-3 text-sm text-gray-500">
               <hr className="flex-1" /> or <hr className="flex-1" />
-            </div>
+            </div>}
             <GoogleButton destination={destination} enabled={Boolean(auth && googleConfigured)} failed={Boolean(failed) && !needsLink} />
           </>
         )}

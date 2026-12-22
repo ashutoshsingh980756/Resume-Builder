@@ -15,9 +15,10 @@ const labels = {
   login: "Sign in",
   forgot: "Send reset link",
   reset: "Update password",
+  setup: "Set password",
 };
 
-type Props = { destination?: string; mode: keyof typeof labels; enabled: boolean; token?: string; setupHint?: string; local?: boolean; canRecover?: boolean };
+type Props = { setupAction?: (password: string) => Promise<string>; destination?: string; mode: keyof typeof labels; enabled: boolean; token?: string; setupHint?: string; local?: boolean; canRecover?: boolean };
 const input = "mt-1.5 block w-full rounded-xl border bg-white px-3.5 py-2.5 text-base font-normal text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:ring-4";
 
 const neutral = "border-slate-300 focus:border-indigo-600 focus:ring-indigo-100";
@@ -31,7 +32,7 @@ function validate(mode: Props["mode"], fields: FormData): Errors {
   if (mode === "register" && !String(fields.get("name") ?? "").trim()) {
     errors.name = "Enter your full name.";
   }
-  if (mode !== "reset" && !emailSchema.safeParse(email).success) {
+  if (mode !== "reset" && mode !== "setup" && !emailSchema.safeParse(email).success) {
     errors.email = email ? "Enter a valid email, like sam@example.com." : "Enter your email address.";
   }
   if (mode !== "forgot") {
@@ -42,7 +43,7 @@ function validate(mode: Props["mode"], fields: FormData): Errors {
       errors.password = `Use at most ${maxPasswordLength} characters.`;
     }
   }
-  if (mode === "register" || mode === "reset") {
+  if (mode === "register" || mode === "reset" || mode === "setup") {
     if (!fields.get("confirm")) errors.confirm = "Confirm your password.";
     else if (fields.get("confirm") !== password) errors.confirm = "Passwords do not match.";
   }
@@ -120,14 +121,14 @@ function Field({ name, error, newPassword, matched }: {
   );
 }
 
-export default function PasswordForm({ mode, enabled, token, setupHint, local, canRecover, destination = "/dashboard" }: Props) {
+export default function PasswordForm({ setupAction, mode, enabled, token, setupHint, local, canRecover, destination = "/dashboard" }: Props) {
   const [errors, setErrors] = useState<Errors>(() => validate(mode, new FormData()));
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
   const fieldError = (field: FieldName) => touched[field] ? errors[field] : undefined;
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const newPassword = mode === "register" || mode === "reset";
+  const newPassword = mode === "register" || mode === "reset" || mode === "setup";
 
   function update(event: FormEvent<HTMLFormElement>) {
     const target = event.target;
@@ -161,7 +162,11 @@ export default function PasswordForm({ mode, enabled, token, setupHint, local, c
 
     setPending(true);
     try {
-      if (mode === "login") {
+      if (mode === "setup" && setupAction) {
+        const failure = await setupAction(password);
+        if (failure) return setError(failure);
+        window.location.reload();
+      } else if (mode === "login") {
         const { error } = await authClient.signIn.email({
           email, password, callbackURL: destination, rememberMe: fields.has("remember"),
         });
@@ -227,7 +232,7 @@ export default function PasswordForm({ mode, enabled, token, setupHint, local, c
         </div>
       )}
       {mode === "register" && <Field name="name" error={fieldError("name")} />}
-      {mode !== "reset" && <Field name="email" error={fieldError("email")} />}
+      {mode !== "reset" && mode !== "setup" && <Field name="email" error={fieldError("email")} />}
       {mode !== "forgot" && <Field name="password" newPassword={newPassword} error={fieldError("password")} />}
       {newPassword && (
         <Field name="confirm" newPassword error={fieldError("confirm")}

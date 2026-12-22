@@ -47,7 +47,8 @@ function configureAuth() {
     database: prismaAdapter(prisma, { provider: "postgresql" }),
     socialProviders: clientId && clientSecret ? { google: { clientId, clientSecret } } : {},
     emailAndPassword: {
-      enabled: localPasswordAuth || mailConfigured,
+      enabled: localPasswordAuth || mailConfigured || googleConfigured,
+      disableSignUp: !localPasswordAuth && !mailConfigured,
       requireEmailVerification: !localPasswordAuth,
       autoSignIn: localPasswordAuth,
       minPasswordLength,
