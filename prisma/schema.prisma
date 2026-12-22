@@ -6,6 +6,7 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
 model User {
   id            String    @id
   name          String
@@ -14,6 +15,8 @@ model User {
   image         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+  resumes       Resume[]
+  aiQuota       AiQuota?
   sessions      Session[]
   accounts      Account[]
 
@@ -36,20 +39,20 @@ model Session {
 }
 
 model Account {
-  id                     String    @id
-  accountId              String
-  providerId             String
-  userId                 String
-  user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  accessToken            String?
-  refreshToken           String?
-  idToken                String?
-  accessTokenExpiresAt   DateTime?
-  refreshTokenExpiresAt  DateTime?
-  scope                  String?
-  password               String?
-  createdAt              DateTime  @default(now())
-  updatedAt              DateTime  @updatedAt
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   @@unique([providerId, accountId])
   @@index([userId])
@@ -66,4 +69,28 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model Resume {
+  id         String   @id @default(cuid())
+  userId     String
+  owner      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String
+  templateId String
+  content    Json
+  version    Int      @default(1)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+  @@map("resume")
+}
+
+model AiQuota {
+  userId      String   @id
+  owner       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  windowStart DateTime
+  used        Int
+
+  @@map("ai_quota")
 }

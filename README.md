@@ -6,8 +6,9 @@ A resume-building app with live template previews and an AI writing assistant, b
 
 - **Template gallery** — pick from Classic, Modern, and Creative templates, each shown as a live-rendered preview (not a static screenshot)
 - **Resume editor** — form-based editing of personal details, summary, skills, experience, and education, with a live preview panel side by side
-- **AI writing assistant** — "Write with AI" / "Improve with AI" buttons on the summary and each experience description, streaming suggestions in real time via Gemini
+- **AI writing assistant** — "Write with AI" / "Improve with AI" buttons on the summary and each experience description, with suggestions from Gemini
 - **Resume templates** render as plain React components, so what you see while editing is what you get
+- **Private drafts** — save from the editor, reopen from the dashboard, change templates, preview, print or delete. Saving is explicit. Unsaved changes are held in memory.
 
 ## Tech Stack
 
@@ -16,7 +17,7 @@ A resume-building app with live template previews and an AI writing assistant, b
 | Framework | Next.js 15 (App Router, Turbopack) |
 | UI | React 19, Tailwind CSS 4 |
 | Language | TypeScript |
-| Forms & validation | React Hook Form + Zod |
+| Forms & validation | Controlled React inputs and Zod |
 | Database ORM | Prisma (PostgreSQL) |
 | AI | Vercel AI SDK (`ai`) + `@ai-sdk/google` (Gemini) |
 | Testing | Jest + React Testing Library |
@@ -26,12 +27,12 @@ A resume-building app with live template previews and an AI writing assistant, b
 ### 1. Install dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
 ### 2. Set up environment variables
 
-Use Node.js 22.19 or later in the 22.x series. Copy missing keys from `.env.example` without overwriting existing secrets. The Gemini writing assistant uses `GOOGLE_GENERATIVE_AI_API_KEY`, separate from the Google OAuth credentials.
+Use Node.js 22.19 or later in the 22.x series. Copy missing keys from `.env.example` without overwriting existing secrets. For writing assistance, set `GOOGLE_GENERATIVE_AI_API_KEY` in `.env.local` and restart Next.js. The server also accepts `GEMINI_API_KEY` as a fallback. Google sign-in credentials only handle authentication. Without a Gemini key the editor disables AI writing and manual editing stays available. If Google rejects the key, replace it with a valid key from [Google AI Studio](https://aistudio.google.com/apikey). Check for an overriding environment variable before restarting.
 
 ### 3. Local registration and login
 
@@ -67,62 +68,52 @@ npx prisma migrate deploy
 
 Restart the app after configuration changes. Visit `/register` or `/login`, continue with Google, check the dashboard, sign out and confirm that revisiting `/dashboard` redirects to login. Repeat with the same identity to check returning sign-in. Missing provider credentials disable the corresponding option.
 
-For integration tests, migrate an isolated PostgreSQL database and set `TEST_DATABASE_URL` to its URL before running `node --test tests/google-auth.mjs`. These tests use synthetic credentials and do not complete a live Google consent flow.
+## Project structure
 
-### 4. Run the dev server
+| Directory | Responsibility |
+| --- | --- |
+| `src/app/(public)` | Homepage |
+| `src/app/(guest)` | Sign-in, registration and password recovery |
+| `src/app/(protected)` | Dashboard, gallery, résumé pages and the upload placeholder |
+| `src/app/api` | HTTP endpoints for Better Auth, résumés and AI |
+| `src/features/auth` | Auth forms, browser client, callback allowlist and password policy |
+| `src/features/resume` | Editor, draft state, validation, template catalog, renderers and gallery sample |
+| `src/features/ai` | Writing assistant UI and request schema |
+| `src/components` | Shared layout and providers |
+| `src/server` | Session checks, HTTP guards, Prisma, owner-scoped queries and AI provider access |
+| `src/config/env.server.ts` | Server configuration validation and trusted origins |
+| `prisma` | PostgreSQL schema and versioned migrations |
+| `tests` | Integration tests. Unit tests live beside the modules they exercise. |
 
-```bash
-npm run dev
+Use `@/` for source imports and `@public/` for static assets. Keep client components independent of server modules. Use type-only imports for shared types. Pages compose feature components and call server queries directly. Browser mutations go through route handlers. Route groups organize URLs. Each private page must call `requireUser` or an authenticated loader, and API handlers must check the session independently.
+
+To add a template, define its ID and metadata in `features/resume/catalog.ts`, add its renderer under `components/templates` in that feature and register it in `templates.ts`. The gallery, workspace and callback allowlist share the catalog. Classic is the fallback. Keep persisted content compatible when extending `schema.ts` or migrate existing JSON before requiring new fields.
+
+## Data and API contracts
+
+- `GET /api/resumes` lists the current user's titles. `POST /api/resumes` creates a draft with `title`, `templateId` and `content`. The server returns its ID and version.
+- `GET`, `PUT` and `DELETE /api/resumes/[resumeId]` require ownership. Missing and unowned IDs both return 404. PUT requires the entire draft and its latest version. A stale update returns 409 and leaves the newer record intact. Copy any unsaved text before reloading.
+- Résumé bodies are limited to 128 KiB. Zod validates the nested content before persistence. The database stores ownership and version separately from the JSON. The gallery sample never populates a new draft.
+- `POST /api/ai/description` sends the selected text and relevant skills or job details to Gemini 3.1 Flash Lite with minimal thinking when the user activates writing assistance. The response is applied once generation succeeds. The server permits 20 generation attempts per account per UTC clock hour across all instances. A provider failure consumes an attempt. Limits are 16 KiB per request, 4,000 characters of existing text, 60 skills and 512 output tokens. Server timeout is 18 seconds.
+- Write JSON using `Content-Type: application/json`. Anonymous calls return 401, disallowed origins 403, malformed fields 400, oversized requests 413, unsupported content types 415 and exhausted quotas 429. Missing configuration or provider overload returns 503. Provider failures return 502 and timeouts return 504.
+- File upload and parsing remain unimplemented. Print uses the browser's print dialog, including Save as PDF where available.
+
+## Operations and checks
+
+Keep secrets in the deployment secret store or ignored local environment files with owner-only permissions (0600). Keep the local database directory private (0700). Preserve its path because the development sign-in exception checks it. Stop PostgreSQL with `npm run db:stop` before moving a workspace. Never manually remove a live socket or lock file. Only public assets belong in `public/`.
+
+Production requires HTTPS, a PostgreSQL URL, a stable secret of at least 32 characters and a valid application origin. Missing or invalid core configuration disables authentication. Set the exact browser origin including port. Security headers in `next.config.ts` restrict framing, object embedding, base URLs and browser capabilities. The policy allows same-origin print frames and does not restrict script sources. Review deployment-level headers before enabling a stricter script policy.
+
+Run the following checks with Node 22 and a disposable PostgreSQL database. Export `TEST_DATABASE_URL` to that database first. The integration command starts a loopback production server on port 32191 and uses synthetic accounts. It requires a fresh build.
+
+```sh
+npm run lint
+npm run typecheck
+npm test -- --runInBand
+DATABASE_URL="${TEST_DATABASE_URL:?Set a disposable test URL}" npx prisma validate
+DATABASE_URL="${TEST_DATABASE_URL:?Set a disposable test URL}" npx prisma migrate deploy
+npm run build
+npm run test:integration
 ```
 
-Visit [http://localhost:3000](http://localhost:3000).
-
-### 5. Run tests
-
-```bash
-npm test
-```
-
-## Project Structure
-
-```
-app/
-  (public)/            Homepage and session-protected template gallery
-  (auth)/               App shell with Google authentication
-    login/, register/   Email/password and Google sign-in and registration
-    dashboard/           Session-protected welcome page
-    upload/               Placeholder — intended for AI resume parsing (see Known Limitations)
-    resumes/
-      new/                 Resume editor + live preview (the main flow)
-      [resumeId]/           Placeholder edit/preview routes
-  api/
-    ai/description/       Streaming AI endpoint used by the writing assistant
-    users/                  Example in-memory CRUD route (demo only, not real persistence)
-  data/                  Mock resume data + template metadata
-
-components/
-  resume/
-    ResumeEditor.tsx      Main edit form
-    ResumeViewer.tsx       Renders the selected template with live data
-    AIAssistButton.tsx    Reusable streaming "write/improve with AI" button
-    edit/                  Sub-forms: Skills, Experiences, Educations
-    templates/             Classic / Modern / Creative resume layouts
-
-lib/        Prisma client, Better Auth and session helpers, resume parser (scaffolded)
-types/      Resume, Experience, Education types
-utils/      Template registry, string helpers, validation (scaffolded)
-prisma/     Authentication schema and migrations
-```
-
-## Known Limitations / In Progress
-
-This is an active learning project — some pieces are intentionally scaffolded but not yet functional:
-
-- **Auth** — Email/password with verification outside local development and optional Google SSO. The dashboard, template gallery, new resume editor and upload page require a session. After authentication, Create new CV opens the gallery and Improve my CV opens the upload placeholder. Direct editor links retain the selected template. The demo users API and AI endpoint remain public.
-- **Resume upload/parsing** — `app/(auth)/upload` route and `lib/resume-parser.ts` exist as placeholders for an AI-powered resume-to-JSON parser (not implemented yet)
-- **Persistence** — `prisma/schema.prisma` has no resume model yet; resume data currently lives only in client-side React state (`useState`), nothing is saved
-- **`resumes/[resumeId]/edit` and `/preview`** — placeholder pages, not implemented
-
-## AI Feature Notes
-
-The AI assistant streams text from `/api/ai/description` using `streamText` from the Vercel AI SDK, piped directly into the relevant textarea as it arrives. If a field already has text, the AI rewrites it for impact; if it's empty, it generates fresh content from context (job title, company, role, or skills). Requests time out after 20 seconds with a visible error if the network or API is unreachable.
+CI provisions PostgreSQL and runs these checks on main and pull requests. By default tests use synthetic credentials. To make one live Gemini request using synthetic skills, run `TEST_LIVE_GEMINI=true npm run test:integration` with the same disposable database and a configured Gemini key. This may use paid quota. For release verification, check real provider sign-in, email delivery, generated text and browser print output in a configured environment.
