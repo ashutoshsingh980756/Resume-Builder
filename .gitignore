@@ -45,3 +45,4 @@ next-env.d.ts
 
 # Private local PostgreSQL cluster
 /.local-db/
+/print-samples/
