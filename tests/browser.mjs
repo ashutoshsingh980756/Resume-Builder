@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 import { setupAuth } from "./auth-fixture.mjs";
 import { startServer } from "./server.mjs";
 
-const { origin, auth, createFixture } = setupAuth({ origin: "http://127.0.0.1:32191", mail: false });
+const { origin, auth, prisma, createFixture } = setupAuth({ origin: "http://127.0.0.1:32191", mail: false });
 
 test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await startServer(t, origin);
@@ -60,6 +60,12 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   }
 
   const page = await login(true);
+  assert.equal(await page.getByText("Connect Google").count(), 0);
+  await page.getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Connect Google" }).waitFor();
+  await page.goto("/settings?linkFailed=1");
+  await page.getByText(/Google wasn’t connected/).waitFor();
+  await page.getByRole("link", { name: "Dashboard" }).click();
   await page.getByText("New résumé").click();
   await page.locator('a[href="/resumes/new?template=modern"]').click();
   const title = page.getByLabel("Résumé title");
@@ -165,4 +171,41 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.waitForURL("**/login");
   await page.goto("/dashboard");
   await page.waitForURL("**/login");
+});
+
+test("a returning Google user can set a password once from mobile Settings", async t => {
+  await startServer(t, origin);
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL });
+  t.after(() => browser.close());
+  const helpers = (await createFixture().$context).test;
+  const user = await helpers.saveUser(helpers.createUser({
+    email: randomUUID() + "@example.com", emailVerified: true, name: "Example",
+  }));
+  t.after(() => helpers.deleteUser(user.id));
+  await prisma.account.create({ data: {
+    id: randomUUID(), userId: user.id, accountId: randomUUID(), providerId: "google",
+  } });
+  const context = await browser.newContext({ baseURL: origin, viewport: { width: 320, height: 812 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  await page.goto("/settings");
+  const login = new URL(page.url());
+  assert.equal(login.pathname, "/login");
+  assert.equal(login.searchParams.get("next"), "/settings");
+
+  const { cookies } = await helpers.login({ userId: user.id });
+  await context.addCookies(cookies.map(({ name, value }) => ({ name, value, url: origin })));
+  await page.goto("/dashboard");
+  assert.equal(await page.locator("input[type=password]").count(), 0);
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.getByRole("link", { name: "Settings" }).click();
+  await page.getByText(user.email).waitFor();
+  await page.getByText("Google is connected.").waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const password = randomUUID();
+  await page.locator("input[name=password]").fill(password);
+  await page.locator("input[name=confirm]").fill(password);
+  await page.getByRole("button", { name: "Set password" }).click();
+  await page.getByText("You can sign in with your email and password.").waitFor();
+  assert.equal(await page.locator("input[type=password]").count(), 0);
 });

@@ -1,8 +1,8 @@
 import { isTemplate } from "../resume/catalog";
 
-// Only known CV routes may become authentication callbacks.
+// Only known app routes may become authentication callbacks.
 export function cvDestination(value: unknown): string {
-  if (value === "/templates" || value === "/upload" || value === "/resumes/new") return value;
+  if (value === "/settings" || value === "/templates" || value === "/upload" || value === "/resumes/new") return value;
   if (typeof value === "string") {
     if (/^\/resumes\/[a-z0-9]{20,32}\/(edit|preview)$/.test(value)) return value;
     const prefix = "/resumes/new?template=";
