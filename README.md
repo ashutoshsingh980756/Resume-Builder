@@ -74,7 +74,7 @@ Restart the app after configuration changes. Visit `/register` or `/login`, cont
 | --- | --- |
 | `src/app/(public)` | Homepage |
 | `src/app/(guest)` | Sign-in, registration and password recovery |
-| `src/app/(protected)` | Dashboard, gallery, résumé pages and the upload placeholder |
+| `src/app/(protected)` | Dashboard, gallery, résumé pages and résumé import |
 | `src/app/api` | HTTP endpoints for Better Auth, résumés and AI |
 | `src/features/auth` | Auth forms, browser client, callback allowlist and password policy |
 | `src/features/resume` | Editor, draft state, validation, template catalog, renderers and gallery sample |
@@ -96,13 +96,13 @@ To add a template, define its ID and metadata in `features/resume/catalog.ts`, a
 - Résumé bodies are limited to 128 KiB. Zod validates the nested content before persistence. The database stores ownership and version separately from the JSON. The gallery sample never populates a new draft.
 - `POST /api/ai/description` sends the selected text and relevant skills or job details to Gemini 3.1 Flash Lite with minimal thinking when the user activates writing assistance. The response is applied once generation succeeds. The server permits 20 generation attempts per account per UTC clock hour across all instances. A provider failure consumes an attempt. Limits are 16 KiB per request, 4,000 characters of existing text, 60 skills and 512 output tokens. Server timeout is 18 seconds.
 - Write JSON using `Content-Type: application/json`. Anonymous calls return 401, disallowed origins 403, malformed fields 400, oversized requests 413, unsupported content types 415 and exhausted quotas 429. Missing configuration or provider overload returns 503. Provider failures return 502 and timeouts return 504.
-- File upload and parsing remain unimplemented. Print uses the browser's print dialog, including Save as PDF where available.
+- Import accepts text PDFs or plain text and creates a new résumé only after review. Print uses the browser's print dialog, including Save as PDF where available.
 
 ## Operations and checks
 
 Keep secrets in the deployment secret store or ignored local environment files with owner-only permissions (0600). Keep the local database directory private (0700). Preserve its path because the development sign-in exception checks it. Stop PostgreSQL with `npm run db:stop` before moving a workspace. Never manually remove a live socket or lock file. Only public assets belong in `public/`.
 
-Production requires HTTPS, a PostgreSQL URL, a stable secret of at least 32 characters and a valid application origin. Missing or invalid core configuration disables authentication. Set the exact browser origin including port. Security headers in `next.config.ts` restrict framing, object embedding, base URLs and browser capabilities. The policy allows same-origin print frames and does not restrict script sources. Review deployment-level headers before enabling a stricter script policy.
+Production requires HTTPS, a PostgreSQL URL, a stable secret of at least 32 characters and a valid application origin. Missing or invalid core configuration disables authentication. Set the exact browser origin including port. Security headers in `next.config.ts` restrict framing, object embedding, base URLs and browser capabilities. The enforced policy allows same-origin print frames. Script restrictions run in report-only mode. Review deployment-level headers before enabling a stricter script policy.
 
 Run the following checks with Node 22 and a disposable PostgreSQL database. Export `TEST_DATABASE_URL` to that database first. The integration command starts a loopback production server on port 32191 and uses synthetic accounts. It requires a fresh build.
 
@@ -169,3 +169,16 @@ editor, open Version history, preview a timestamped save and confirm Restore
 version. Restoration uses the regular version-checked PUT and creates a new
 save. A concurrent change stops the restore. Deleting the résumé or its owner
 also deletes all associated revisions.
+
+### Import a résumé
+
+Open Import from the dashboard. Choose a UTF-8 .txt or text-based .pdf file
+up to 2 MB (2,000,000 bytes), 60,000 characters and 20 PDF pages. Files are
+read locally in the browser. PDF.js runs from the application origin. No
+original document or temporary file is sent to the server. The importer
+recognizes common English headings and suggests contact details and skills.
+Review the extracted text, especially for multi-column documents. Separate
+job and education entries manually. Image-only scans need OCR first.
+Selecting another file replaces the unsaved review. Save new draft sends only
+the edited fields through the normal authenticated API. Existing drafts remain
+unchanged.

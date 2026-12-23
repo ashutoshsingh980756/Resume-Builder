@@ -31,6 +31,7 @@ export default async function DashboardPage({ searchParams }: {
       <section className="mt-8">
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-xl font-semibold">My résumés</h2>
+          <Link className="ml-auto mr-4 text-violet-700" href="/upload">Import</Link>
           <Link className="rounded-lg bg-violet-700 px-4 py-2 text-white" href="/templates">New résumé</Link>
         </div>
         {!resumes.length && <p className="mt-4 text-slate-600">Your saved résumés will appear here.</p>}
