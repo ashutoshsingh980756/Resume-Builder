@@ -20,6 +20,6 @@ export async function addGooglePassword(headers: Headers, password: string) {
     await auth.api.setPassword({ headers, body: { newPassword: password } });
     return "";
   } catch {
-    return "Could not set a password. Refresh the dashboard and try again.";
+    return "Could not set a password. Refresh Settings and try again.";
   }
 }

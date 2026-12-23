@@ -11,6 +11,7 @@ export default async function NavBar() {
       {user ? (
         <>
           <ActionLink href="/dashboard" variant="secondary">Dashboard</ActionLink>
+          <ActionLink href="/settings" variant="quiet">Settings</ActionLink>
           <LogoutButton />
         </>
       ) : <GuestLinks />}

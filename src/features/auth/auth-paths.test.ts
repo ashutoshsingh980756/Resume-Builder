@@ -13,3 +13,8 @@ it("preserves the editor template through verification", () => {
   expect(link.searchParams.get("verified")).toBe("1");
   expect(link.searchParams.get("next")).toBe(next);
 });
+
+it("returns to settings after login without accepting arbitrary parameters", () => {
+  expect(authPath("/login", "/settings")).toBe("/login?next=%2Fsettings");
+  expect(authPath("/login", "/settings?linkFailed=1")).toBe("/login");
+});
