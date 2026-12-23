@@ -37,6 +37,19 @@ test("production routes isolate private drafts and enforce quotas", { timeout: 4
       experience: [], education: [], skills: ["Design"] },
   };
   assert.equal((await request(base, owner, "POST", { ...draft, userId: other.id })).status, 400);
+  const key = randomUUID();
+  const retry = user => fetch(origin + base, {
+    method: "POST", body: JSON.stringify(draft),
+    headers: { origin, cookie: user.cookie, "content-type": "application/json", "Idempotency-Key": key },
+  }).then(response => response.json());
+  const first = await retry(owner);
+  const repeated = await retry(owner);
+  const separate = await retry(other);
+  assert.equal(repeated.id, first.id);
+  assert.equal(repeated.replay, true);
+  assert.notEqual(separate.id, first.id);
+  await request(base + "/" + first.id, owner, "DELETE");
+  await request(base + "/" + separate.id, other, "DELETE");
   const created = await request(base, owner, "POST", draft);
   assert.equal(created.status, 201);
   const { id, version } = await created.json();
