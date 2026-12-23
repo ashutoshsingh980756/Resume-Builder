@@ -161,11 +161,31 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.waitForURL("**/resumes/*/edit");
   await page.getByText("My résumés").click();
   await page.getByText("Browser draft", { exact: true }).waitFor();
-  page.once("dialog", dialog => dialog.accept());
-  await page.getByRole("listitem").filter({ hasText: "Imported test" }).getByText("Delete").click();
-  await page.getByText("Imported test").waitFor({ state: "detached" });
-  page.once("dialog", dialog => dialog.accept());
+  const actions = name => page.getByRole("button", { name: "Actions for " + name, exact: true });
+  await page.getByRole("button", { name: "List view" }).click();
+  await page.getByRole("button", { name: "List view", pressed: true }).waitFor();
+  await actions("Browser draft").click();
+  await page.getByRole("button", { name: "Version history", exact: true }).click();
+  await page.getByLabel("Previous version").waitFor();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByText("Duplicate", { exact: true }).click();
+  await actions("Copy of Browser draft").click();
+  await page.getByText("Rename", { exact: true }).click();
+  await page.getByLabel("New title").fill("Edited copy");
+  await page.getByText("Save title").click();
+  await actions("Edited copy").waitFor();
+  await page.getByRole("button", { name: "Grid view" }).click();
+  await page.getByRole("button", { name: "Grid view", pressed: true }).waitFor();
+  await actions("Edited copy").click();
+  page.once("dialog", dialog => dialog.dismiss());
   await page.getByText("Delete", { exact: true }).click();
+  await page.keyboard.press("Escape");
+  for (const name of ["Edited copy", "Imported test", "Browser draft"]) {
+    await actions(name).click();
+    page.once("dialog", dialog => dialog.accept());
+    await page.getByText("Delete", { exact: true }).click();
+    await actions(name).waitFor({ state: "detached" });
+  }
   await page.getByText(/Your saved résumés/).waitFor();
   await page.getByText("Sign out", { exact: true }).click();
   await page.waitForURL("**/login");

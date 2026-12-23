@@ -92,6 +92,11 @@ test("production routes isolate private drafts and enforce quotas", { timeout: 4
   }
   const dashboard = await (await request("/dashboard", owner)).text();
   assert.ok(dashboard.includes(draft.title));
+  assert.ok(!dashboard.includes(draft.content.summary));
+  const [summary] = await (await request(base, owner)).json();
+  assert.equal(summary.templateId, draft.templateId);
+  assert.equal(summary.version, version);
+  assert.ok(!("content" in summary));
   assert.ok(!(await (await request("/dashboard", other)).text()).includes(draft.title));
   const update = { ...draft, title: "Updated", version };
   for (const method of ["GET", "PUT", "DELETE"]) {
