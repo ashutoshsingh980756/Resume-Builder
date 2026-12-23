@@ -1,5 +1,7 @@
 import { requireUser } from "@/server/auth/session";
+import ImportResume from "@/features/resume/ImportResume";
+
 export default async function UploadResume() {
-  await requireUser("/upload");
-  return <h1>Upload your Resume</h1>;
+  const owner = await requireUser("/upload");
+  return <ImportResume owner={owner.id} />;
 }
