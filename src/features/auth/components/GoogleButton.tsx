@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/Action";
 import { useState } from "react";
 import { authPath } from "@/features/auth/auth-paths";
 import { authClient } from "@/features/auth/auth-client";
@@ -39,14 +40,13 @@ export default function GoogleButton({ failed, enabled, linkEmail, destination =
 
   return (
     <>
-      <button
-        type="button"
+      <Button variant="secondary"
         disabled={pending || !enabled}
         onClick={signIn}
-        className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 font-medium text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-60"
+        className="w-full"
       >
         {pending ? "Connecting to Google…" : linkEmail ? "Connect Google" : "Continue with Google"}
-      </button>
+      </Button>
       {!enabled && <p className="mt-2 text-sm text-gray-600">Google sign-in is unavailable.</p>}
       {error && (
         <p role="alert" className="mt-4 text-sm text-red-700">

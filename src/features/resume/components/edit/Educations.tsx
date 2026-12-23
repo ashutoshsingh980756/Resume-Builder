@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import type { Education } from "../../schema";
-import { inputClass, TextField } from "../fields";
+import { TextField } from "../fields";
 import EntryList from "./EntryList";
 
 const emptyEducation: Education = {
@@ -37,7 +37,7 @@ export default function Educations({ education, onChange }: Props) {
           <TextField compact label="School" value={item.school} onChange={school => update({ school })} />
           <textarea
             aria-label="Education description"
-            className={inputClass}
+            className="field-control"
             rows={3}
             placeholder="Description (optional)"
             value={item.description ?? ""}

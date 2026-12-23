@@ -28,8 +28,17 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
     if (checkNavigation) {
       await page.setViewportSize({ width: 320, height: 812 });
       await page.goto("/");
+      const menu = page.getByRole("button", { name: "Open navigation" });
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to content");
+      await menu.click();
+      await page.keyboard.press("Escape");
+      await menu.waitFor();
+      assert.ok(await menu.evaluate(node => node === document.activeElement));
+      await menu.click();
       await page.getByRole("link", { name: "About", exact: true }).click();
       await page.getByRole("heading", { name: "Make your experience easy to see." }).waitFor();
+      await menu.click();
       await page.getByRole("link", { name: "Contact", exact: true }).click();
       await page.getByText("How do I download a PDF?").click();
       await page.getByText(/Choose Print in the editor/).waitFor();

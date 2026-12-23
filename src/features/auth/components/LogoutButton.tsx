@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/Action";
 import { useState } from "react";
 import { authClient } from "@/features/auth/auth-client";
 
@@ -25,12 +26,8 @@ export default function LogoutButton() {
   }
 
   return (
-    <button
-      type="button"
-      onClick={logout}
-      className="hover:underline cursor-pointer"
-    >
+    <Button variant="quiet" onClick={logout}>
       {error ? "Sign out failed. Retry" : "Sign out"}
-    </button>
+    </Button>
   );
 }

@@ -16,18 +16,18 @@ export default function Skills({ skills, onChange }: Props) {
         {skills.map((s, i) => (
           <div
             key={i}
-            className="flex items-center gap-1.5 bg-violet-50 border border-violet-100 rounded-full pl-3 pr-1.5 py-1"
+            className="flex items-center gap-1.5 bg-brand-soft border border-line rounded-full pl-3 pr-1.5 py-1"
           >
             <input
               type="text"
               placeholder="Skill"
-              className="bg-transparent text-sm text-violet-800 focus:outline-none w-24"
+              className="bg-transparent text-sm text-brand-hover focus:outline-none w-24"
               value={s}
               onChange={(e) => updateSkill(i, e.target.value)}
             />
             <button
               type="button"
-              className="text-violet-400 hover:text-red-500 cursor-pointer transition-colors"
+              className="text-brand-hover hover:text-red-500 cursor-pointer transition-colors"
               aria-label="Remove skill"
               onClick={() => onChange(skills.filter((_, index) => index !== i))}
             >

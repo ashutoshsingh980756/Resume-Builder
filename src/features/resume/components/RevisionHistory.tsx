@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/Action";
 import { useRef, useState } from "react";
 import type { Draft } from "../schema";
 import ResumeViewer from "./ResumeViewer";
@@ -71,9 +72,9 @@ export default function RevisionHistory({ id, version, owner }: Props) {
                 <option value={index} key={row.version}>v{row.version} · {new Date(row.savedAt).toLocaleString()}</option>
               ))}
             </select>
-            <button disabled={busy} className="rounded bg-violet-700 px-4 py-2 text-white" onClick={restore}>
+            <Button disabled={busy} onClick={restore}>
               Restore version
-            </button>
+            </Button>
           </>}
           <button disabled={busy} onClick={() => dialog.current?.close()}>Close</button>
         </div>

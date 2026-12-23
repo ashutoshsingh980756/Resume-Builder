@@ -1,3 +1,4 @@
+import { ActionLink } from "@/components/ui/Action";
 import { headers } from "next/headers";
 import PasswordForm from "@/features/auth/components/PasswordForm";
 import { addGooglePassword } from "@/server/auth/add-google-password";
@@ -26,20 +27,20 @@ export default async function DashboardPage({ searchParams }: {
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-12">
-      <h1 className="text-2xl font-bold">Dashboard</h1>
+      <h1 className="page-title">Dashboard</h1>
       <p>Welcome, {user.name}!</p>
       <section className="mt-8">
         <div className="flex flex-wrap items-center gap-4">
           <h2 className="w-full text-xl font-semibold sm:w-auto">My résumés</h2>
-          <Link className="text-violet-700 sm:ml-auto sm:mr-4" href="/upload">Import</Link>
-          <Link className="rounded-lg bg-violet-700 px-4 py-2 text-white" href="/templates">New résumé</Link>
+          <Link className="text-brand-hover sm:ml-auto sm:mr-4" href="/upload">Import</Link>
+          <ActionLink href="/templates">New résumé</ActionLink>
         </div>
         {!resumes.length && <p className="mt-4 text-slate-600">Your saved résumés will appear here.</p>}
         <ul className="divide-y divide-slate-200">
           {resumes.map(resume => (
             <li key={resume.id} className="flex flex-wrap items-center gap-4 py-4">
               <Link className="mr-auto break-all font-medium" href={`/resumes/${resume.id}/edit`}>{resume.title}</Link>
-              <Link className="text-violet-700" href={`/resumes/${resume.id}/edit`}>Edit</Link>
+              <Link className="text-brand-hover" href={`/resumes/${resume.id}/edit`}>Edit</Link>
               <Link href={`/resumes/${resume.id}/preview`}>Preview</Link>
               <DeleteResume id={resume.id} title={resume.title} />
             </li>

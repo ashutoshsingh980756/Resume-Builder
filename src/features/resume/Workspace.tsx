@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/Action";
 import Link from "next/link";
 import { useResumeDraft } from "./useResumeDraft";
 import { useRef } from "react";
@@ -34,7 +35,7 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <div className="mb-5 flex flex-wrap items-center gap-4">
-        <Link href="/dashboard" className="text-sm text-violet-700" onNavigate={event => {
+        <Link href="/dashboard" className="text-link text-sm" onNavigate={event => {
           if (dirty && !window.confirm("Leave without saving your changes?")) event.preventDefault();
         }}>My résumés</Link>
         {preview ? <h1 className="mr-auto text-xl font-semibold">{draft.title}</h1> : (
@@ -50,10 +51,9 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
             {preview ? "Edit" : "Preview saved version"}
           </Link>
         )}
-        <button type="button" onClick={() => print()} className="cursor-pointer rounded-lg border px-4 py-2">Print</button>
+        <Button variant="secondary" onClick={() => print()}>Print</Button>
         {!preview && (
-          <button type="button" disabled={saving || conflict} onClick={save}
-            className="cursor-pointer rounded-lg bg-violet-700 px-5 py-2 text-white disabled:opacity-50">Save</button>
+          <Button disabled={saving || conflict} onClick={save}>Save</Button>
         )}
       </div>
       <p role="status" className="mb-3 text-sm text-slate-700">{message}</p>
