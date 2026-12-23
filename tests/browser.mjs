@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { test } from "node:test";
+import { chromium } from "playwright";
+import { setupAuth } from "./auth-fixture.mjs";
+import { startServer } from "./server.mjs";
+
+const { origin, auth, createFixture } = setupAuth({ origin: "http://127.0.0.1:32191", mail: false });
+
+test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
+  await startServer(t, origin);
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL });
+  t.after(() => browser.close());
+  const helpers = (await createFixture().$context).test;
+
+  async function login() {
+    const user = await helpers.saveUser(helpers.createUser({
+      email: randomUUID() + "@example.com", name: "Example", emailVerified: true,
+    }));
+    t.after(() => helpers.deleteUser(user.id));
+    const { headers } = await helpers.login({ userId: user.id });
+    const password = randomUUID();
+    await auth.api.setPassword({ headers, body: { newPassword: password } });
+    const context = await browser.newContext({ baseURL: origin });
+    const page = await context.newPage();
+    page.setDefaultTimeout(15000);
+    await page.route("**/api/ai/description", route => route.fulfill({ body: "Synthetic summary" }));
+    await page.goto("/dashboard");
+    await page.waitForURL("**/login");
+    await page.locator('input[name=email]').fill(user.email);
+    await page.locator('input[name=password]').fill(password);
+    await page.locator("button[type=submit]").click();
+    await page.getByText("New résumé").waitFor();
+    return page;
+  }
+
+  const page = await login();
+  await page.getByText("New résumé").click();
+  await page.locator('a[href="/resumes/new?template=modern"]').click();
+  const title = page.getByLabel("Résumé title");
+  const summary = page.getByLabel("Summary", { exact: true });
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  await title.fill("Browser draft");
+  await page.getByText("Write with AI", { exact: true }).first().click();
+  await page.locator("#resume-summary").filter({ hasText: "Synthetic summary" }).waitFor();
+  await save.click();
+  await page.waitForURL("**/resumes/*/edit");
+  await page.reload();
+  assert.equal(await title.inputValue(), "Browser draft");
+  assert.equal(await summary.inputValue(), "Synthetic summary");
+  assert.equal(await page.locator("select").first().inputValue(), "modern");
+  const other = await login();
+  assert.equal(await other.getByText("Browser draft").count(), 0);
+  assert.equal((await other.goto(page.url())).status(), 404);
+
+  const stale = await page.context().newPage();
+  await stale.goto(page.url());
+  await stale.getByLabel("Full Name").waitFor();
+  await summary.fill("Updated summary");
+  await save.click();
+  await page.getByText("Saved", { exact: true }).waitFor();
+  await stale.getByLabel("Résumé title").fill("Unpublished title");
+  await stale.getByRole("button", { name: "Save", exact: true }).click();
+  await stale.getByText(/newer version exists/).waitFor();
+  assert.equal(await stale.getByLabel("Résumé title").inputValue(), "Unpublished title");
+  await stale.close();
+  await page.getByText("Preview saved version").click();
+  await page.waitForURL("**/preview");
+  await page.getByText("Updated summary", { exact: true }).waitFor();
+  await page.getByText("My résumés").click();
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByText("Delete", { exact: true }).click();
+  await page.getByText(/Your saved résumés/).waitFor();
+  await page.getByText("Sign out", { exact: true }).click();
+  await page.waitForURL("**/login");
+  await page.goto("/dashboard");
+  await page.waitForURL("**/login");
+});

@@ -117,3 +117,12 @@ npm run test:integration
 ```
 
 CI provisions PostgreSQL and runs these checks on main and pull requests. By default tests use synthetic credentials. To make one live Gemini request using synthetic skills, run `TEST_LIVE_GEMINI=true npm run test:integration` with the same disposable database and a configured Gemini key. This may use paid quota. For release verification, check real provider sign-in, email delivery, generated text and browser print output in a configured environment.
+
+### Browser regression tests
+
+After building and migrating a disposable TEST_DATABASE_URL as above, run
+`npx playwright install chromium` and `npm run test:browser`. To use an installed
+Google Chrome, set `BROWSER_CHANNEL=chrome`. Run separately from integration tests
+because both start a production server on port 32191. The test creates two synthetic
+users, signs in with passwords, intercepts AI requests and deletes the accounts
+afterwards. CI runs in headless Chromium with no saved cookies, traces or videos.

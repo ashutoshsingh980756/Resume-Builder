@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { spawn } from "node:child_process";
-import { once } from "node:events";
-import { setTimeout as delay } from "node:timers/promises";
+import { startServer } from "./server.mjs";
 import { setupAuth, loadTypeScript } from "./auth-fixture.mjs";
 
 const { origin, createFixture } = setupAuth({ origin: "http://127.0.0.1:32191" });
@@ -11,31 +9,8 @@ const { hourlyLimit, reserveGeneration } = loadTypeScript("../src/server/ai/quot
 
 const liveAI = process.env.TEST_LIVE_GEMINI === "true";
 
-async function startServer(t) {
-  const env = { ...process.env, NODE_ENV: "production" };
-  if (!liveAI) env.GOOGLE_GENERATIVE_AI_API_KEY = "test-only";
-  const server = spawn(process.execPath, [
-    loadTypeScript.resolve("next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", "32191",
-  ], { stdio: "inherit", env });
-  t.after(async () => {
-    if (server.exitCode === null && server.signalCode === null) {
-      const exit = once(server, "exit");
-      server.kill();
-      await exit;
-    }
-  });
-  for (let i = 0; i < 100; i++) {
-    assert.equal(server.exitCode, null);
-    try {
-      await fetch(origin + "/");
-      return;
-    } catch { await delay(100); }
-  }
-  throw new Error("Test server did not start.");
-}
-
 test("production routes isolate private drafts and enforce quotas", { timeout: 45000 }, async t => {
-  await startServer(t);
+  await startServer(t, origin, liveAI);
   const fixture = createFixture();
   const helpers = (await fixture.$context).test;
   async function account() {
