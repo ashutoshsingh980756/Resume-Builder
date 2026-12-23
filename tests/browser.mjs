@@ -43,6 +43,13 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
       await page.getByText("How do I download a PDF?").click();
       await page.getByText(/Choose Print in the editor/).waitFor();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.goto("/templates");
+      await page.getByRole("button", { name: "Preview Modern" }).click();
+      await page.getByRole("dialog", { name: "Modern example" }).waitFor();
+      await page.keyboard.press("Escape");
+      await page.getByRole("link", { name: "Use Modern" }).click();
+      await page.waitForURL(url => url.pathname === "/login");
+      assert.equal(new URL(page.url()).searchParams.get("next"), "/resumes/new?template=modern");
       await page.setViewportSize({ width: 1280, height: 800 });
     }
     const response = await page.goto("/dashboard");

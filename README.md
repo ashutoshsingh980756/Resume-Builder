@@ -72,9 +72,9 @@ Restart the app after configuration changes. Visit `/register` or `/login`, cont
 
 | Directory | Responsibility |
 | --- | --- |
-| `src/app/(public)` | Homepage, About and Contact |
+| `src/app/(public)` | Homepage, template gallery, About and Contact |
 | `src/app/(guest)` | Sign-in, registration and password recovery |
-| `src/app/(protected)` | Dashboard, account settings, gallery, résumé pages and résumé import |
+| `src/app/(protected)` | Dashboard, account settings, résumé pages and résumé import |
 | `src/app/api` | HTTP endpoints for Better Auth, résumés and AI |
 | `src/features/auth` | Auth forms, browser client, callback allowlist and password policy |
 | `src/features/resume` | Editor, draft state, validation, template catalog, renderers and gallery sample |

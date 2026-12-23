@@ -74,9 +74,12 @@ test("production routes isolate private drafts and enforce quotas", { timeout: 4
   assert.equal(created.status, 201);
   const { id, version } = await created.json();
   const path = base + "/" + id;
+  const gallery = await request("/templates");
+  assert.equal(gallery.status, 200);
+  assert.ok(!(await gallery.text()).includes(draft.title));
   const edit = "/resumes/" + id + "/edit";
   const preview = "/resumes/" + id + "/preview";
-  for (const route of [edit, preview, "/dashboard", "/settings", "/templates", "/upload", "/resumes/new"]) {
+  for (const route of [edit, preview, "/dashboard", "/settings", "/upload", "/resumes/new"]) {
     const anonymous = await request(route);
     assert.equal(anonymous.status, 307, route);
     assert.match(anonymous.headers.get("location"), /\/login/);

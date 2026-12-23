@@ -35,7 +35,7 @@ test("responsive pages and autosave", { timeout: 180000 }, async t => {
       page.on("pageerror", () => errors++);
       await page.route("**/api/ai/description", route => route.fulfill({ status: 504, body: "{}" }));
 
-      for (const path of ["/", "/about", "/contact", "/login", "/register", "/forgot-password", "/reset-password"]) {
+      for (const path of ["/", "/templates", "/about", "/contact", "/login", "/register", "/forgot-password", "/reset-password"]) {
         assert.equal((await page.goto(path)).status(), 200, path);
         await checkWidths(page, path);
       }
