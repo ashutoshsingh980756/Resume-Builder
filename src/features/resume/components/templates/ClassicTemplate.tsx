@@ -13,21 +13,21 @@ export default function ClassicTemplate({ data }: { data: Resume }) {
         </p>
       </header>
 
-      <section className="mb-4">
+      {data.summary.trim() && (<section className="mb-4">
         <h2 className={heading}>
           Summary
         </h2>
         <p>{data.summary}</p>
-      </section>
+      </section>)}
 
       <History data={data} heading={heading} date="text-sm italic" />
 
-      <section>
+      {data.skills.length > 0 && <><section>
         <h2 className={heading}>
           Skills
         </h2>
         <p>{data.skills.join(", ")}</p>
-      </section>
+      </section></>}
     </div>
   );
 }

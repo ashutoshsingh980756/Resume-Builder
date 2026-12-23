@@ -21,7 +21,14 @@ export default function ResumeEditor({ data, aiEnabled, onChange }: Props) {
 
   return (
     <div className="space-y-6 divide-y divide-gray-200 [&>div]:pb-5">
-      <div className="space-y-4">
+      <nav aria-label="Résumé sections" className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+        {["Personal details", "Summary", "Experience", "Education", "Skills"].map(label => (
+          <a className="text-link py-1" key={label} href={"#section-" + label.split(" ")[0]}>{label}</a>
+        ))}
+      </nav>
+      <div id="section-Personal" tabIndex={-1} className="scroll-mt-48 space-y-4">
+        <h2 className="text-lg font-semibold">Personal details</h2>
+        <p className="text-sm text-muted">Start with your name and a way to reach you. Leave out anything you don’t want to share.</p>
         <TextField label="Full Name" value={data.name} onChange={name => update({ name })} />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <TextField label="Email" type="email" value={data.email} onChange={email => update({ email })} />
@@ -29,7 +36,7 @@ export default function ResumeEditor({ data, aiEnabled, onChange }: Props) {
         </div>
         <TextField label="Address" value={data.address} onChange={address => update({ address })} />
       </div>
-      <div>
+      <div id="section-Summary" tabIndex={-1} className="scroll-mt-48">
         <div className="flex items-center justify-between mb-1.5">
           <label className="text-sm font-semibold text-gray-700" htmlFor="resume-summary">Summary</label>
           <AIAssistButton
@@ -41,17 +48,18 @@ export default function ResumeEditor({ data, aiEnabled, onChange }: Props) {
         {!aiEnabled && <p className="mb-2 text-xs text-slate-600">{unavailableMessage}</p>}
         <textarea
           id="resume-summary"
+          placeholder="Product designer with five years of experience simplifying checkout for small retailers."
           value={data.summary}
           onChange={event => update({ summary: event.target.value })}
           rows={4}
           className="field-control"
         />
       </div>
-      <Skills skills={data.skills} onChange={skills => update({ skills })} />
-      <Experiences aiEnabled={aiEnabled} experience={data.experience} onChange={experience => update({ experience })} />
       <DatePickerProvider>
+        <Experiences aiEnabled={aiEnabled} experience={data.experience} onChange={experience => update({ experience })} />
         <Educations education={data.education} onChange={education => update({ education })} />
       </DatePickerProvider>
+      <Skills skills={data.skills} onChange={skills => update({ skills })} />
     </div>
   );
 }

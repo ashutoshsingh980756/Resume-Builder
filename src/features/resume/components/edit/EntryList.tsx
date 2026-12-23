@@ -16,23 +16,38 @@ export default function EntryList<T>({ title, items, empty, onChange, children }
     onChange(next);
   }
 
+  function move(index: number, offset: number) {
+    const next = [...items];
+    next.splice(index + offset, 0, ...next.splice(index, 1));
+    onChange(next);
+  }
+
   function remove(index: number) {
     onChange(items.filter((_, i) => i !== index));
   }
 
   return (
-    <section className="space-y-4">
+    <section id={"section-" + title} tabIndex={-1} className="scroll-mt-48 space-y-4 pb-5">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-gray-700">{title}</h3>
-        <button type="button" onClick={() => onChange([...items, empty])}
+        <button type="button" disabled={items.length >= 30} onClick={() => onChange([...items, { ...empty }])}
           className="inline-flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg px-2.5 py-1 cursor-pointer">
           <Plus size={13} /> Add
         </button>
       </div>
+      {!items.length && <p className="text-sm text-muted">{title === "Experience"
+        ? "Add a job, internship or volunteer role. Start with your most recent work."
+        : "Add a degree, certificate or course relevant to the role."}</p>}
       {items.map((item, index) => (
         <div key={index} className="border border-gray-200 rounded-xl p-4 space-y-3 bg-gray-50/60">
           {children(item, changes => update(index, changes))}
-          <div className="text-right">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            {items.length > 1 && <>
+              <button type="button" className="text-link disabled:text-muted" disabled={!index}
+                onClick={() => move(index, -1)}>Move up</button>
+              <button type="button" className="text-link disabled:text-muted" disabled={index === items.length - 1}
+                onClick={() => move(index, 1)}>Move down</button>
+            </>}
             <button type="button" onClick={() => remove(index)}
               className="inline-flex items-center gap-1 text-xs text-red-500 hover:text-red-600 cursor-pointer">
               <Trash2 size={13} /> Remove
