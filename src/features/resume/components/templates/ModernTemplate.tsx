@@ -12,21 +12,21 @@ export default function ModernTemplate({ data }: { data: Resume }) {
         <p className="text-sm">{data.phone}</p>
         <p className="text-sm">{data.address}</p>
 
-        <h2 className="mt-6 font-semibold border-b border-gray-700 pb-1">
+        {data.skills.length > 0 && <><h2 className="mt-6 font-semibold border-b border-gray-700 pb-1">
           Skills
         </h2>
         <ul className="mt-2 list-disc list-inside text-sm space-y-1">
           {data.skills.map((skill, idx) => (
             <li key={idx}>{skill}</li>
           ))}
-        </ul>
+        </ul></>}
       </aside>
 
       <div className="col-span-2 p-6">
-        <section className="mb-4">
+        {data.summary.trim() && (<section className="mb-4">
           <h2 className={heading}>Summary</h2>
           <p>{data.summary}</p>
-        </section>
+        </section>)}
 
         <History data={data} heading={heading} date="text-sm text-gray-600" separator=" @ " />
       </div>

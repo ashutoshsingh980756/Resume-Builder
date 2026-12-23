@@ -1,3 +1,4 @@
+import MonthField from "./MonthField";
 import type { Experience } from "../../schema";
 import AIAssistButton from "@/features/ai/AIAssistButton";
 import { TextField } from "../fields";
@@ -21,8 +22,15 @@ export default function Experiences({ experience, onChange, aiEnabled }: Props) 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <TextField compact label="Job Title" value={job.jobTitle} onChange={jobTitle => update({ jobTitle })} />
             <TextField compact label="Company" value={job.company} onChange={company => update({ company })} />
-            <TextField compact label="Start date" value={job.startDate} onChange={startDate => update({ startDate })} />
-            <TextField compact label="End date" value={job.endDate} onChange={endDate => update({ endDate })} />
+            <MonthField label="Start date" value={job.startDate} onChange={startDate => update({ startDate })} />
+            {job.endDate !== "Present" && (
+              <MonthField label="End date" value={job.endDate} onChange={endDate => update({ endDate })} />
+            )}
+            <label className="flex min-h-11 items-center gap-2 text-sm">
+              <input type="checkbox" checked={job.endDate === "Present"}
+                onChange={event => update({ endDate: event.target.checked ? "Present" : "" })} />
+              I currently work here
+            </label>
           </div>
           <TextField compact label="Role" value={job.role} onChange={role => update({ role })} />
           <div className="flex items-center justify-between">

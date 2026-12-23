@@ -9,10 +9,10 @@ type TextFieldProps = {
 export function TextField({ label, value, onChange, type = "text", compact }: TextFieldProps) {
   return (
     <label className="block">
-      <span className={compact ? "sr-only" : "field-label"}>{label}</span>
+      <span className="field-label">{label}</span>
       <input
         type={type}
-        placeholder={compact ? label : undefined}
+        placeholder={compact && label === "Job Title" ? "Product designer" : undefined}
         value={value}
         onChange={event => onChange(event.target.value)}
         className="field-control"

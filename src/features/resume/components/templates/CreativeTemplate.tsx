@@ -14,10 +14,10 @@ export default function CreativeTemplate({ data }: { data: Resume }) {
       </header>
 
       <div className="p-6">
-        <section className="mb-6">
+        {data.summary.trim() && (<section className="mb-6">
           <h2 className={heading}>Profile</h2>
           <p>{data.summary}</p>
-        </section>
+        </section>)}
 
         <History
           data={data}
@@ -28,7 +28,7 @@ export default function CreativeTemplate({ data }: { data: Resume }) {
           school="mb-4 border-l-4 border-blue-400 pl-3"
         />
 
-        <section>
+        {data.skills.length > 0 && <><section>
           <h2 className={heading}>Skills</h2>
           <div className="flex flex-wrap gap-2 mt-2">
             {data.skills.map((skill, idx) => (
@@ -40,7 +40,7 @@ export default function CreativeTemplate({ data }: { data: Resume }) {
               </span>
             ))}
           </div>
-        </section>
+        </section></>}
       </div>
     </div>
   );
