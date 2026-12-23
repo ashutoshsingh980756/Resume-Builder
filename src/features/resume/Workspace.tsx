@@ -71,7 +71,7 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
           </fieldset>
         )}
         <div className="min-w-0 self-start rounded-xl bg-slate-100 p-4 lg:sticky lg:top-4 lg:max-h-[90vh] lg:overflow-auto">
-          <div ref={contentRef} className="break-words">
+          <div ref={contentRef} className="@container break-words">
             <ResumeViewer template={draft.templateId} data={draft.content} />
           </div>
         </div>
