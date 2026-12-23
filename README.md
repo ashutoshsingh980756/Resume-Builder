@@ -158,3 +158,14 @@ The editor keeps unsaved text in sessionStorage for this tab, account and draft
 (or new template). Recovery requires available browser storage. Explicit sign-out
 clears this tab’s copies. Close the tab on a shared computer. A different server
 version stops automatic writes. Copy local text before discarding it.
+
+### Version history
+
+Apply the revisions migration before rolling out the editor. Each successful update
+archives the previous saved title, template and content in the same transaction.
+The latest **20 previous versions** are retained per résumé, in addition to the
+current save. History starts on the first update after migration. From a saved
+editor, open Version history, preview a timestamped save and confirm Restore
+version. Restoration uses the regular version-checked PUT and creates a new
+save. A concurrent change stops the restore. Deleting the résumé or its owner
+also deletes all associated revisions.

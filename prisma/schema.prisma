@@ -83,6 +83,7 @@ model Resume {
   updatedAt  DateTime @updatedAt
 
   creationKey String?
+  revisions Revision[]
 
   @@unique([userId, creationKey])
   @@index([userId, updatedAt])
@@ -96,4 +97,17 @@ model AiQuota {
   used        Int
 
   @@map("ai_quota")
+}
+
+model Revision {
+  resumeId   String
+  resume     Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  version    Int
+  title      String
+  templateId String
+  content    Json
+  savedAt    DateTime
+
+  @@id([resumeId, version])
+  @@map("revision")
 }
