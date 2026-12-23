@@ -19,7 +19,16 @@ type Props = { initial: Draft | SavedResume; preview?: boolean; aiEnabled?: bool
 export default function Workspace({ initial, preview = false, aiEnabled = false }: Props) {
   const { draft, record, dirty, saving, message, change, save } = useResumeDraft(initial);
   const contentRef = useRef<HTMLDivElement>(null);
-  const print = useReactToPrint({ contentRef, documentTitle: draft.title });
+  const print = useReactToPrint({ contentRef, documentTitle: draft.title,
+    pageStyle: `
+      @page { size: A4; margin: 12mm; }
+      @media print {
+        body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+        body * { overflow: visible !important; overflow-wrap: anywhere; box-shadow: none !important; }
+        h2, h3 { break-after: avoid; }
+        section > div:has(h3) { break-inside: avoid; }
+      }
+    `, });
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">

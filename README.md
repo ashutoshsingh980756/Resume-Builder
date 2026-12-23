@@ -126,3 +126,10 @@ Google Chrome, set `BROWSER_CHANNEL=chrome`. Run separately from integration tes
 because both start a production server on port 32191. The test creates two synthetic
 users, signs in with passwords, intercepts AI requests and deletes the accounts
 afterwards. CI runs in headless Chromium with no saved cookies, traces or videos.
+
+For print regression checks run `npm run test:print` under the same conditions.
+It captures the print frame at the browser print call, then renders its HTML and CSS
+as A4 in Chromium. Inspect the synthetic PDFs under print-samples/ for clipping,
+page breaks and margins. This does not exercise native printer drivers.
+[Chrome 159 preview samples](docs/print-samples.png) show Classic, Creative and
+Modern in order, each with one short page followed by a three-page example.
