@@ -7,7 +7,7 @@ export default async function Home() {
   return (
     <>
       <HeroSection signedIn={Boolean(user)} />
-      <PickTemplate />
+      <PickTemplate signedIn={Boolean(user)} />
     </>
   );
 }
