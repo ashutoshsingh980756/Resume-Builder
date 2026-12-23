@@ -1,29 +1,9 @@
-// Run against a disposable, migrated PostgreSQL database only.
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { createRequire } from "node:module";
-import { betterAuth } from "better-auth";
-import { testUtils } from "better-auth/plugins";
-import { register } from "ts-node";
+import { setupAuth } from "./auth-fixture.mjs";
 
-const loadTypeScript = createRequire(import.meta.url);
-assert.ok(process.env.TEST_DATABASE_URL, "Set TEST_DATABASE_URL to a disposable database");
-const origin = "http://localhost:3000";
-Object.assign(process.env, {
-  DATABASE_URL: process.env.TEST_DATABASE_URL,
-  BETTER_AUTH_URL: origin,
-  BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
-  GOOGLE_CLIENT_ID: "test.apps.googleusercontent.com",
-  GOOGLE_CLIENT_SECRET: "test-only",
-  RESEND_API_KEY: "test-only",
-  EMAIL_FROM: "auth@example.com",
-});
-register({
-  transpileOnly: true,
-  compilerOptions: { module: "CommonJS", moduleResolution: "node" },
-});
-const { auth } = loadTypeScript("../lib/auth.ts");
+const { auth, origin, prisma, createFixture } = setupAuth();
 
 test("Google sign-in starts with state, PKCE and the local callback", async () => {
   const response = await auth.handler(new Request(origin + "/api/auth/sign-in/social", {
@@ -41,7 +21,7 @@ test("Google sign-in starts with state, PKCE and the local callback", async () =
 });
 
 test("a signed-out session cannot be reused", async () => {
-  const fixture = betterAuth({ ...auth.options, plugins: [testUtils()] });
+  const fixture = createFixture();
   const helpers = (await fixture.$context).test;
   const user = await helpers.saveUser(helpers.createUser({
     email: randomUUID() + "@example.com",
@@ -58,7 +38,6 @@ test("a signed-out session cannot be reused", async () => {
 });
 
 test("manual signup requires verification and password reset revokes sessions", async (t) => {
-  const { prisma } = loadTypeScript("../lib/prisma.ts");
   const email = randomUUID() + "@example.com";
   const password = randomBytes(24).toString("hex");
   const messages = [];
@@ -88,7 +67,7 @@ test("manual signup requires verification and password reset revokes sessions", 
 });
 
 test("Google requires explicit linking and keeps the original user ID", async (t) => {
-  const fixture = betterAuth({ ...auth.options, plugins: [testUtils()] });
+  const fixture = createFixture();
   const ctx = await fixture.$context;
   const email = randomUUID() + "@example.com";
   const user = await ctx.test.saveUser(ctx.test.createUser({ email, emailVerified: true }));
@@ -122,7 +101,6 @@ test("Google requires explicit linking and keeps the original user ID", async (t
   assert.equal((await callback(true)).searchParams.get("error"), "email_does_not_match");
   profile.email = email;
   assert.equal((await callback(true)).pathname, "/dashboard");
-  const { prisma } = loadTypeScript("../lib/prisma.ts");
   const account = await prisma.account.findFirstOrThrow({ where: { providerId: "google", accountId: profile.id } });
   assert.equal(account.userId, user.id);
   assert.equal((await callback(false)).pathname, "/dashboard");
