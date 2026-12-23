@@ -25,7 +25,12 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
     await page.route("**/api/ai/description", route => route.fulfill({ body: "Synthetic summary" }));
-    await page.goto("/dashboard");
+    const response = await page.goto("/dashboard");
+    const policy = response.headers()["content-security-policy-report-only"];
+    assert.match(policy, /'strict-dynamic'/);
+    const nonce = policy.match(/'nonce-([^']+)'/)[1];
+    assert.ok(await page.locator("script").evaluateAll(
+      (scripts, expected) => scripts.length > 0 && scripts.every(script => script.nonce === expected), nonce));
     await page.waitForURL("**/login");
     await page.locator('input[name=email]').fill(user.email);
     await page.locator('input[name=password]').fill(password);
@@ -41,6 +46,12 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   const summary = page.getByLabel("Summary", { exact: true });
   const save = page.getByRole("button", { name: "Save", exact: true });
   await title.fill("Browser draft");
+  const education = page.locator("section").filter({ has: page.getByRole("heading", { name: "Education", exact: true }) }).filter({ hasText: "Add" }).last();
+  await education.getByRole("button", { name: "Add", exact: true }).click();
+  await education.getByRole("button", { name: /choose date/i }).first().click();
+  await page.getByRole("dialog").waitFor();
+  await page.keyboard.press("Escape");
+  await education.getByText("Remove").click();
   await page.getByText("Write with AI", { exact: true }).first().click();
   await page.locator("#resume-summary").filter({ hasText: "Synthetic summary" }).waitFor();
   await save.click();

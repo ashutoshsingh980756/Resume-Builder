@@ -133,3 +133,19 @@ as A4 in Chromium. Inspect the synthetic PDFs under print-samples/ for clipping,
 page breaks and margins. This does not exercise native printer drivers.
 [Chrome 159 preview samples](docs/print-samples.png) show Classic, Creative and
 Modern in order, each with one short page followed by a three-page example.
+
+### KAN-16 release checks
+
+Production pages receive a per-request nonce and a report-only script policy.
+Inspect the browser console during sign-in, editing, date selection and printing.
+Next.js bootstraps with nonced scripts and loads chunks via strict-dynamic.
+The existing enforced policy remains in effect, including same-origin print
+frames. No CSP reports are sent to third parties. Before enforcing script-src,
+verify nonce freshness and violations on the deployed host, including any injected
+analytics. Avoid caching HTML across requests. Development retains hot reload.
+
+The production lockfile audit initially flagged 12 packages. Next.js 15.5.31,
+Sharp 0.35.6, a PostCSS 8.5 patch override and refreshed transitive dependencies
+reduced this to four high findings in the Prisma tooling chain (prisma,
+@prisma/config, effect, deepmerge-ts). Review the Prisma 8 migration separately
+before release. Do not run a forced major update against a live database.
