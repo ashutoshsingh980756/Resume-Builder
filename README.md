@@ -58,7 +58,7 @@ The local exception requires development mode, `LOCAL_PASSWORD_AUTH=true`, a loc
 2. Set `BETTER_AUTH_URL=http://localhost:3000` and generate a private `BETTER_AUTH_SECRET` with `openssl rand -base64 32`. Keep it stable across deployments.
 3. For Google sign-in, configure the consent screen and create a **Web application** OAuth client in [Google Cloud](https://console.cloud.google.com/auth/clients). Add your test users if the app is in testing mode. Register the exact redirect URI `http://localhost:3000/api/auth/callback/google`. For production use a separate client with your HTTPS origin and the same callback path.
 4. Save `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local` or the deployment secret store. Never prefix these settings with NEXT_PUBLIC_.
-5. Google users can set a password on the dashboard within 15 minutes of signing in, then use email and password on later visits. For standalone email registration and password recovery, set `RESEND_API_KEY` and `EMAIL_FROM` using a verified sender in Resend. Verification and password reset links expire after 30 minutes. Passwords must contain 5 to 124 characters. Sign in again to resend verification for an unverified account. Google and password authentication are independently enabled and accounts are not automatically linked.
+5. Google users can set a password in Settings (`/settings`) within 15 minutes of signing in, then use email and password on later visits. For standalone email registration and password recovery, set `RESEND_API_KEY` and `EMAIL_FROM` using a verified sender in Resend. Verification and password reset links expire after 30 minutes. Passwords must contain 5 to 124 characters. Sign in again to resend verification for an unverified account. Google and password authentication are independently enabled and accounts are not automatically linked.
 6. Generate the client and apply the migration to a new database or an existing database with compatible Prisma migration history.
 
 ```bash
@@ -74,7 +74,7 @@ Restart the app after configuration changes. Visit `/register` or `/login`, cont
 | --- | --- |
 | `src/app/(public)` | Homepage, About and Contact |
 | `src/app/(guest)` | Sign-in, registration and password recovery |
-| `src/app/(protected)` | Dashboard, gallery, résumé pages and résumé import |
+| `src/app/(protected)` | Dashboard, account settings, gallery, résumé pages and résumé import |
 | `src/app/api` | HTTP endpoints for Better Auth, résumés and AI |
 | `src/features/auth` | Auth forms, browser client, callback allowlist and password policy |
 | `src/features/resume` | Editor, draft state, validation, template catalog, renderers and gallery sample |
@@ -95,7 +95,7 @@ To add a template, define its ID and metadata in `features/resume/catalog.ts`, a
 
 ## Data and API contracts
 
-- `GET /api/resumes` lists the current user's titles. `POST /api/resumes` creates a draft with `title`, `templateId` and `content`. The server returns its ID and version.
+- `GET /api/resumes` lists the current user's draft IDs, titles, template IDs, versions and edit times, newest first. The dashboard in `src/features/resume/library` renders template thumbnails from this metadata. Rename and duplicate load only the selected draft and check its version. `POST /api/resumes` creates a draft with `title`, `templateId` and `content`. The server returns its ID and version.
 - `GET`, `PUT` and `DELETE /api/resumes/[resumeId]` require ownership. Missing and unowned IDs both return 404. PUT requires the entire draft and its latest version. A stale update returns 409 and leaves the newer record intact. A conflicting edit stays local until you copy or discard it.
 - Résumé bodies are limited to 128 KiB. Zod validates the nested content before persistence. The database stores ownership and version separately from the JSON. The gallery sample never populates a new draft.
 - `POST /api/ai/description` sends the selected text and relevant skills or job details to Gemini 3.1 Flash Lite with minimal thinking when the user activates writing assistance. The response is applied once generation succeeds. The server permits 20 generation attempts per account per UTC clock hour across all instances. A provider failure consumes an attempt. Limits are 16 KiB per request, 4,000 characters of existing text, 60 skills and 512 output tokens. Server timeout is 18 seconds.

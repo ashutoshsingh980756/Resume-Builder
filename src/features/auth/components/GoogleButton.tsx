@@ -22,8 +22,8 @@ export default function GoogleButton({ failed, enabled, linkEmail, destination =
         ? await authClient.linkSocial({
             provider: "google",
             loginHint: linkEmail,
-            callbackURL: "/dashboard",
-            errorCallbackURL: "/dashboard?linkFailed=1",
+            callbackURL: "/settings",
+            errorCallbackURL: "/settings?linkFailed=1",
           })
         : await authClient.signIn.social({
             provider: "google",

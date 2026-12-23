@@ -16,7 +16,10 @@ test("print each template from edit and preview", { timeout: 120000 }, async t =
   const user = await helpers.saveUser(helpers.createUser({
     email: randomUUID() + "@example.com", emailVerified: true,
   }));
-  t.after(() => helpers.deleteUser(user.id));
+  t.after(async () => {
+    try { await helpers.deleteUser(user.id); }
+    finally { await prisma.$disconnect(); }
+  });
   const context = await browser.newContext({ baseURL: origin });
   const { cookies } = await helpers.login({ userId: user.id });
   await context.addCookies(cookies.map(({ name, value }) => ({ name, value, url: origin })));
@@ -44,6 +47,7 @@ test("print each template from edit and preview", { timeout: 120000 }, async t =
       };
       const { id } = await prisma.resume.create({ data: { userId: user.id, title: "Sample", templateId, content } });
       for (const mode of ["edit", "preview"]) {
+        console.log("Printing", templateId, count, mode);
         await page.goto("/resumes/" + id + "/" + mode);
         if (mode === "edit") await page.getByLabel("Full Name").waitFor();
         else await page.waitForFunction(() => Object.keys(document.querySelector("button") || {}).some(key => key.startsWith("__reactProps")));

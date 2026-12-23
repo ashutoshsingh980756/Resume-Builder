@@ -14,13 +14,20 @@ export async function startServer(t, origin, liveAI = false) {
     if (server.exitCode === null && server.signalCode === null) {
       const exit = once(server, "exit");
       server.kill();
-      await exit;
+      // A stuck keep-alive connection must not hold the test runner open.
+      const force = setTimeout(() => server.kill("SIGKILL"), 5000);
+      try {
+        await exit;
+      } finally {
+        clearTimeout(force);
+      }
     }
   });
   for (let i = 0; i < 100; i++) {
     assert.equal(server.exitCode, null);
     try {
-      await fetch(origin + "/");
+      const response = await fetch(origin + "/", { signal: AbortSignal.timeout(5000) });
+      await response.body?.cancel();
       return;
     } catch { await delay(100); }
   }
