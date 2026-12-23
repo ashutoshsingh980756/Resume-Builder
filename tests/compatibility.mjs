@@ -41,7 +41,7 @@ test("responsive pages and autosave", { timeout: 180000 }, async t => {
       }
       const { cookies } = await helpers.login({ userId: user.id });
       await context.addCookies(cookies.map(({ name, value }) => ({ name, value, url: origin })));
-      for (const path of ["/dashboard", "/templates", "/upload", "/resumes/new?template=unknown"]) {
+      for (const path of ["/dashboard", "/settings", "/templates", "/upload", "/resumes/new?template=unknown"]) {
         assert.equal((await page.goto(path)).status(), 200, path);
         assert.equal(new URL(page.url()).pathname, path.split("?")[0]);
         await checkWidths(page, path);

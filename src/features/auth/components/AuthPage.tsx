@@ -48,20 +48,20 @@ export default async function AuthPage({
         </h1>
         {!recovery && destination !== "/dashboard" && (
           <p className="mt-2 text-sm text-slate-600">
-            {register ? "Create an account" : "Sign in or register"} to {destination === "/upload" ? "improve your CV" : "create your CV"}.
+            {register ? "Create an account" : "Sign in or register"} to {destination === "/settings" ? "manage your account" : destination === "/upload" ? "improve your CV" : "create your CV"}.
           </p>
         )}
         {verified && !error && <p role="status">Email verified. Sign in to continue.</p>}
         {needsLink && (
           <p role="alert" className="mt-4 rounded-xl bg-brand-soft p-4 text-left text-sm text-ink">
             This email already has a password account. Sign in with your password, then
-            select <strong>Connect Google</strong> on your dashboard and choose the same email.
+            select <strong>Connect Google</strong> in Settings and choose the same email.
           </p>
         )}
         {error && !needsLink && !failed && <p role="alert">This link is invalid or expired. Please try again.</p>}
         {googleFirst && !recovery && (
           <p className="mt-3 text-sm text-gray-600">
-            {register ? "Continue with Google to verify your email. Then set a password on your dashboard." : "No password yet? Sign in with Google, then set one on your dashboard."}
+            {register ? "Continue with Google to verify your email. Then set a password in Settings." : "No password yet? Sign in with Google, then set one in Settings."}
           </p>
         )}
         {!(googleFirst && register) && <PasswordForm
