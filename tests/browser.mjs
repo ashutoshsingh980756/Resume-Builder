@@ -105,8 +105,17 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.getByText("Saved", { exact: true }).waitFor();
   await page.reload();
   assert.equal(await title.inputValue(), "Offline draft");
+  await page.setViewportSize({ width: 375, height: 812 });
   await title.fill("Browser draft");
-  await save.click();
+  await page.getByRole("button", { name: "Undo" }).click();
+  assert.equal(await title.inputValue(), "Offline draft");
+  await page.getByRole("button", { name: "Redo" }).click();
+  await page.getByRole("button", { name: "Preview", exact: true }).click();
+  await page.getByText("Synthetic summary", { exact: true }).last().waitFor();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  assert.equal(await title.inputValue(), "Browser draft");
+  await page.keyboard.press("Control+s");
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.getByText("Saved", { exact: true }).waitFor();
 
   const stale = await page.context().newPage();

@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/Action";
 import Link from "next/link";
 import { useResumeDraft } from "./useResumeDraft";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
 import dynamic from "next/dynamic";
 import { catalog, templateIds, resolveTemplate } from "./catalog";
@@ -19,7 +19,35 @@ const ResumeEditor = dynamic(() => import("./components/ResumeEditor"), {
 type Props = { owner?: string; initial: Draft | SavedResume; preview?: boolean; aiEnabled?: boolean };
 
 export default function Workspace({ owner, initial, preview = false, aiEnabled = false }: Props) {
-  const { draft, record, dirty, saving, message, change, save, conflict, discard } = useResumeDraft(initial, owner);
+  const { draft, record, dirty, saving, message, change, save, conflict, discard, canUndo, canRedo, undo, redo } = useResumeDraft(initial, owner);
+  const [showPaper, setShowPaper] = useState(preview);
+  const positions = useRef([0, 0]);
+
+  function switchPanel(next: boolean) {
+    if (next === showPaper) return;
+    positions.current[Number(showPaper)] = window.scrollY;
+    setShowPaper(next);
+    requestAnimationFrame(() => window.scrollTo(0, positions.current[Number(next)]));
+  }
+
+  useEffect(() => {
+    if (preview) return;
+    function shortcuts(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "s") return;
+      event.preventDefault();
+      if (!event.repeat && !saving && !conflict) void save();
+    }
+    function warn(event: BeforeUnloadEvent) {
+      if (dirty) event.preventDefault();
+    }
+    window.addEventListener("keydown", shortcuts);
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      window.removeEventListener("keydown", shortcuts);
+      window.removeEventListener("beforeunload", warn);
+    };
+  }, [preview, dirty, save, saving, conflict]);
+
   const contentRef = useRef<HTMLDivElement>(null);
   const print = useReactToPrint({ contentRef, documentTitle: draft.title,
     pageStyle: `
@@ -34,15 +62,33 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <div className="mb-5 flex flex-wrap items-center gap-4">
+      <div className="sticky top-0 z-10 mb-4 border-b border-line bg-surface py-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+
         <Link href="/dashboard" className="text-link text-sm" onNavigate={event => {
           if (dirty && !window.confirm("Leave without saving your changes?")) event.preventDefault();
         }}>My résumés</Link>
         {preview ? <h1 className="mr-auto text-xl font-semibold">{draft.title}</h1> : (
           <input aria-label="Résumé title" value={draft.title} maxLength={120}
-            className="mr-auto min-w-0 border-b border-slate-300 py-2 text-lg font-semibold"
+            className="min-w-0 flex-1 border-b border-line py-2 text-base font-semibold"
             onChange={event => change({ title: event.target.value })} />
         )}
+        {!preview && <Button disabled={saving || conflict} onClick={save}>Save</Button>}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 text-sm">
+        {!preview && <>
+          <div role="group" aria-label="Workspace view" className="flex lg:hidden">
+            <Button variant="quiet" aria-pressed={!showPaper} className="aria-pressed:bg-brand-soft" onClick={() => switchPanel(false)}>Edit</Button>
+            <Button variant="quiet" aria-pressed={showPaper} className="aria-pressed:bg-brand-soft" onClick={() => switchPanel(true)}>Preview</Button>
+          </div>
+          <Button variant="quiet" title="Undo this session’s last edit" disabled={!canUndo} onClick={undo}>Undo</Button>
+          <Button variant="quiet" title="Redo this session’s last edit" disabled={!canRedo} onClick={redo}>Redo</Button>
+        </>}
+        <p role="status" className="min-h-5 flex-1 basis-full text-sm text-muted sm:basis-auto">{message}</p>
+        {conflict && <button className="text-link" onClick={discard}>Discard local changes and reload</button>}
+      </div>
+      </div>
+      <div className="mb-4 flex flex-wrap items-center gap-4 text-sm">
         {record && owner && !dirty && !saving && (
           <RevisionHistory id={record.id} version={record.version} owner={owner} />
         )}
@@ -52,15 +98,10 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
           </Link>
         )}
         <Button variant="secondary" onClick={() => print()}>Print</Button>
-        {!preview && (
-          <Button disabled={saving || conflict} onClick={save}>Save</Button>
-        )}
       </div>
-      <p role="status" className="mb-3 text-sm text-slate-700">{message}</p>
-      {conflict && <button className="mb-4 underline" onClick={discard}>Discard local changes and reload</button>}
       <div className={preview ? "mx-auto max-w-4xl" : "grid gap-6 lg:grid-cols-2"}>
         {!preview && (
-          <fieldset className="min-w-0 rounded-xl border border-slate-200 p-5">
+          <fieldset className={`min-w-0 rounded-xl border border-line p-4 ${showPaper ? "hidden lg:block" : ""}`}>
             <label className="mb-5 flex items-center gap-3 text-sm font-medium">Template
               <select className="rounded border p-2" value={draft.templateId}
                 onChange={event => change({ templateId: resolveTemplate(event.target.value) })}>
@@ -70,7 +111,7 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
             <ResumeEditor aiEnabled={aiEnabled} data={draft.content} onChange={content => change({ content })} />
           </fieldset>
         )}
-        <div className="min-w-0 self-start rounded-xl bg-slate-100 p-4 lg:sticky lg:top-4 lg:max-h-[90vh] lg:overflow-auto">
+        <div className={`min-w-0 self-start rounded-xl bg-canvas p-2 lg:sticky lg:top-32 lg:max-h-[75vh] lg:overflow-auto ${showPaper ? "" : "hidden lg:block"}`}>
           <div ref={contentRef} className="@container break-words">
             <ResumeViewer template={draft.templateId} data={draft.content} />
           </div>
