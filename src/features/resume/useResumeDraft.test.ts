@@ -42,3 +42,19 @@ it("recovers interrupted input only for the owner and pauses on a newer server v
   expect(restored.result.current.conflict).toBe(true);
   sessionStorage.clear();
 });
+
+it("undoes and redoes session edits without reverting the server version", async () => {
+  const initial = { id: "abc", version: 4, title: "A", templateId: "classic", content: resumeMockData } as const;
+  global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ id: "abc", version: 5 }) });
+  const { result } = renderHook(() => useResumeDraft(initial));
+  act(() => result.current.change({ title: "B" }));
+  await act(() => result.current.save());
+  act(() => result.current.undo());
+  expect(result.current.draft.title).toBe("A");
+  expect(result.current.record?.version).toBe(5);
+  act(() => result.current.redo());
+  expect(result.current.draft.title).toBe("B");
+  act(() => result.current.undo());
+  act(() => result.current.change({ title: "C" }));
+  expect(result.current.canRedo).toBe(false);
+});

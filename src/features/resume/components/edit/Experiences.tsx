@@ -16,7 +16,7 @@ type Props = {
 
 export default function Experiences({ experience, onChange, aiEnabled }: Props) {
   return (
-    <EntryList title="Experience" items={experience} empty={emptyExperience} onChange={onChange}>
+    <EntryList describe={item => [item.jobTitle, item.company].filter(Boolean).join(" · ")} title="Experience" items={experience} empty={emptyExperience} onChange={onChange}>
       {(job, update) => (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

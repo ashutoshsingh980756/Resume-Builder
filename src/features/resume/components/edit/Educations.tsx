@@ -11,7 +11,7 @@ type Props = { education: Education[]; onChange: (items: Education[]) => void };
 
 export default function Educations({ education, onChange }: Props) {
   return (
-    <EntryList title="Education" items={education} empty={emptyEducation} onChange={onChange}>
+    <EntryList describe={item => [item.degree, item.institution || item.school].filter(Boolean).join(" · ")} title="Education" items={education} empty={emptyEducation} onChange={onChange}>
       {(item, update) => (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

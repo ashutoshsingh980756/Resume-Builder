@@ -62,8 +62,25 @@ export function useResumeDraft(initial: Draft | SavedResume, owner?: string) {
     } catch { /* Keep server saves available when storage is full or blocked. */ }
   }, [dirty, key, draft, record, conflict, existing]);
 
+  // Local history covers the current editing session, independent of saved revisions.
+  const undoStack = useRef<Draft[]>([]);
+  const redoStack = useRef<Draft[]>([]);
+
   function change(fields: Partial<Draft>) {
-    latest.current = { ...latest.current, ...fields };
+    undoStack.current = [...undoStack.current.slice(-49), latest.current];
+    redoStack.current = [];
+    apply({ ...latest.current, ...fields });
+  }
+
+  function step(from: Draft[], to: Draft[]) {
+    const snapshot = from.pop();
+    if (!snapshot) return;
+    to.push(latest.current);
+    apply(snapshot);
+  }
+
+  function apply(snapshot: Draft) {
+    latest.current = snapshot;
     setDraft(latest.current);
     setDirty(true);
     setPaused(false);
@@ -147,5 +164,10 @@ export function useResumeDraft(initial: Draft | SavedResume, owner?: string) {
     else window.location.reload();
   }
 
-  return { draft, record, dirty, saving, message, change, save, conflict, discard };
+  return {
+    draft, record, dirty, saving, message, change, save, conflict, discard,
+    canUndo: undoStack.current.length > 0, canRedo: redoStack.current.length > 0,
+    undo: () => step(undoStack.current, redoStack.current),
+    redo: () => step(redoStack.current, undoStack.current),
+  };
 }

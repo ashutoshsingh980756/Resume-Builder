@@ -4,12 +4,13 @@ import type { ReactNode } from "react";
 type Props<T> = {
   title: string;
   items: T[];
+  describe: (item: T) => string;
   empty: T;
   onChange: (items: T[]) => void;
   children: (item: T, update: (changes: Partial<T>) => void) => ReactNode;
 };
 
-export default function EntryList<T>({ title, items, empty, onChange, children }: Props<T>) {
+export default function EntryList<T>({ title, items, empty, onChange, children, describe }: Props<T>) {
   function update(index: number, changes: Partial<T>) {
     const next = [...items];
     next[index] = { ...items[index], ...changes };
@@ -39,7 +40,8 @@ export default function EntryList<T>({ title, items, empty, onChange, children }
         ? "Add a job, internship or volunteer role. Start with your most recent work."
         : "Add a degree, certificate or course relevant to the role."}</p>}
       {items.map((item, index) => (
-        <div key={index} className="border border-gray-200 rounded-xl p-4 space-y-3 bg-gray-50/60">
+        <details key={index} open className="rounded-lg border border-line p-4 open:space-y-4">
+          <summary className="break-words text-sm font-semibold">{describe(item) || title + " " + (index + 1)}</summary>
           {children(item, changes => update(index, changes))}
           <div className="flex flex-wrap items-center gap-3 text-sm">
             {items.length > 1 && <>
@@ -53,7 +55,7 @@ export default function EntryList<T>({ title, items, empty, onChange, children }
               <Trash2 size={13} /> Remove
             </button>
           </div>
-        </div>
+        </details>
       ))}
     </section>
   );
