@@ -31,6 +31,26 @@ test("production routes isolate private drafts and enforce quotas", { timeout: 4
   assert.equal((await request(base)).status, 401);
   assert.equal((await request("/api/ai/description", null, "POST", {})).status, 401);
   assert.equal((await request("/api/users")).status, 404);
+  await t.test("invalid requests stop before persistence or AI generation", async () => {
+    const ai = "/api/ai/description";
+    for (const [path, status, headers, body] of [
+      [base, 415, { "content-type": "text/plain" }, "{}"],
+      [base, 403, { origin: "https://example.invalid" }, "{}"],
+      [base, 403, { "X-Editor-Account": other.id }, "{}"],
+      [base, 400, {}, "{"],
+      [base, 413, {}, JSON.stringify({ title: "x".repeat(140000) })],
+      [ai, 400, {}, JSON.stringify({ type: "unknown" })],
+      [ai, 413, {}, JSON.stringify({ type: "summary", existingText: "x".repeat(17000) })],
+    ]) {
+      const result = await fetch(origin + path, {
+        method: "POST", body,
+        headers: { cookie: owner.cookie, origin, "content-type": "application/json", ...headers },
+      });
+      assert.equal(result.status, status, path);
+    }
+    assert.deepEqual(await (await request(base, owner)).json(), []);
+    assert.equal(await prisma.aiQuota.count({ where: { userId: owner.id } }), 0);
+  });
   const draft = {
     title: randomUUID(), templateId: "classic",
     content: { name: "Taylor", email: "", phone: "", address: "", summary: randomUUID(),

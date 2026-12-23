@@ -5,7 +5,7 @@ const heading = "text-xl font-semibold text-gray-900";
 
 export default function ModernTemplate({ data }: { data: Resume }) {
   return (
-    <div className="max-w-4xl mx-auto grid grid-cols-3 bg-gray-50 text-gray-800 rounded-lg shadow-lg overflow-hidden">
+    <div className="max-w-4xl mx-auto grid grid-cols-3 @max-lg:block print:grid bg-gray-50 text-gray-800 rounded-lg shadow-lg overflow-hidden">
       <aside className="bg-gray-900 text-white p-6 col-span-1">
         <h1 className="text-2xl font-bold mb-2">{data.name}</h1>
         <p className="text-sm">{data.email}</p>

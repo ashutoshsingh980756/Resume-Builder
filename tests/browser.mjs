@@ -13,7 +13,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   t.after(() => browser.close());
   const helpers = (await createFixture().$context).test;
 
-  async function login() {
+  async function login(checkNavigation = false) {
     const user = await helpers.saveUser(helpers.createUser({
       email: randomUUID() + "@example.com", name: "Example", emailVerified: true,
     }));
@@ -25,6 +25,17 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
     await page.route("**/api/ai/description", route => route.fulfill({ body: "Synthetic summary" }));
+    if (checkNavigation) {
+      await page.setViewportSize({ width: 320, height: 812 });
+      await page.goto("/");
+      await page.getByRole("link", { name: "About", exact: true }).click();
+      await page.getByRole("heading", { name: "Make your experience easy to see." }).waitFor();
+      await page.getByRole("link", { name: "Contact", exact: true }).click();
+      await page.getByText("How do I download a PDF?").click();
+      await page.getByText(/Choose Print in the editor/).waitFor();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
     const response = await page.goto("/dashboard");
     const policy = response.headers()["content-security-policy-report-only"];
     assert.match(policy, /'strict-dynamic'/);
@@ -39,7 +50,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
     return page;
   }
 
-  const page = await login();
+  const page = await login(true);
   await page.getByText("New résumé").click();
   await page.locator('a[href="/resumes/new?template=modern"]').click();
   const title = page.getByLabel("Résumé title");
@@ -71,6 +82,17 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   const other = await login();
   assert.equal(await other.getByText("Browser draft").count(), 0);
   assert.equal((await other.goto(page.url())).status(), 404);
+
+  await page.context().setOffline(true);
+  await title.fill("Offline draft");
+  await page.getByText(/Could not confirm save/).waitFor();
+  await page.context().setOffline(false);
+  await page.getByText("Saved", { exact: true }).waitFor();
+  await page.reload();
+  assert.equal(await title.inputValue(), "Offline draft");
+  await title.fill("Browser draft");
+  await save.click();
+  await page.getByText("Saved", { exact: true }).waitFor();
 
   const stale = await page.context().newPage();
   await stale.goto(page.url());

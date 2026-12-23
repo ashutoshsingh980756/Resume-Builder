@@ -6,7 +6,7 @@ describe("Hero section", () => {
     render(<HeroSection signedIn={false} />);
     expect(screen.getByText("Fast. Easy. Effective.")).toBeInTheDocument();
     expect(
-      screen.getByText("ResumeMind. The Best CV Maker Online."),
+      screen.getByText("Create a résumé for your next role."),
     ).toBeInTheDocument();
     const newCV = screen.getByRole("link", { name: "Create new CV" });
     expect(newCV).toBeInTheDocument();
