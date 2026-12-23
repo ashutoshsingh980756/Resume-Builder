@@ -95,7 +95,7 @@ To add a template, define its ID and metadata in `features/resume/catalog.ts`, a
 
 ## Data and API contracts
 
-- `GET /api/resumes` lists the current user's titles. `POST /api/resumes` creates a draft with `title`, `templateId` and `content`. The server returns its ID and version.
+- `GET /api/resumes` lists the current user's draft IDs, titles, template IDs, versions and edit times, newest first. The dashboard in `src/features/resume/library` renders template thumbnails from this metadata. Rename and duplicate load only the selected draft and check its version. `POST /api/resumes` creates a draft with `title`, `templateId` and `content`. The server returns its ID and version.
 - `GET`, `PUT` and `DELETE /api/resumes/[resumeId]` require ownership. Missing and unowned IDs both return 404. PUT requires the entire draft and its latest version. A stale update returns 409 and leaves the newer record intact. A conflicting edit stays local until you copy or discard it.
 - Résumé bodies are limited to 128 KiB. Zod validates the nested content before persistence. The database stores ownership and version separately from the JSON. The gallery sample never populates a new draft.
 - `POST /api/ai/description` sends the selected text and relevant skills or job details to Gemini 3.1 Flash Lite with minimal thinking when the user activates writing assistance. The response is applied once generation succeeds. The server permits 20 generation attempts per account per UTC clock hour across all instances. A provider failure consumes an attempt. Limits are 16 KiB per request, 4,000 characters of existing text, 60 skills and 512 output tokens. Server timeout is 18 seconds.
