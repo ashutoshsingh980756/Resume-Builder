@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { startServer } from "./server.mjs";
 import { setupAuth, loadTypeScript } from "./auth-fixture.mjs";
 
-const { origin, createFixture } = setupAuth({ origin: "http://127.0.0.1:32191" });
+const { origin, createFixture, prisma } = setupAuth({ origin: "http://127.0.0.1:32191" });
 const { hourlyLimit, reserveGeneration } = loadTypeScript("../src/server/ai/quota.ts");
 
 const liveAI = process.env.TEST_LIVE_GEMINI === "true";
@@ -80,7 +80,22 @@ test("production routes isolate private drafts and enforce quotas", { timeout: 4
   assert.equal((await request(path, owner, "PUT", update)).status, 200);
   assert.equal((await request(path, owner, "PUT", update)).status, 409);
   assert.equal((await (await request(path, owner)).json()).title, "Updated");
+  const history = path + "/history";
+  assert.equal((await request(history)).status, 401);
+  assert.equal((await request(history, other)).status, 404);
+  const [old] = await (await request(history, owner)).json();
+  assert.equal(old.title, draft.title);
+  const restored = { title: old.title, content: old.content, templateId: old.templateId, version: 2 };
+  const competing = await Promise.all([request(path, owner, "PUT", restored), request(path, owner, "PUT", restored)]);
+  assert.deepEqual(competing.map(r => r.status).sort(), [200, 409]);
+  assert.deepEqual(await (await request(path, owner)).json(), { ...draft, id, version: 3 });
+  for (let v = 3; v <= 22; v++) {
+    assert.equal((await request(path, owner, "PUT", { ...update, version: v })).status, 200);
+  }
+  const versions = await (await request(history, owner)).json();
+  assert.deepEqual(versions.map(r => r.version), Array.from({ length: 20 }, (_, i) => 22 - i));
   assert.equal((await request(path, owner, "DELETE")).status, 204);
+  assert.equal(await prisma.revision.count({ where: { resumeId: id } }), 0);
   assert.equal((await request(path, owner)).status, 404);
 
   if (liveAI) {

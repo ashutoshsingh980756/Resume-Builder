@@ -86,6 +86,15 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.getByText("Preview saved version").click();
   await page.waitForURL("**/preview");
   await page.getByText("Updated summary", { exact: true }).waitFor();
+  await page.getByText("Edit", { exact: true }).click();
+  await page.getByText("Version history").click();
+  await page.getByRole("dialog").getByText("Synthetic summary", { exact: true }).waitFor();
+  page.once("dialog", dialog => dialog.accept());
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.getByText("Restore version").click(),
+  ]);
+  assert.equal(await summary.inputValue(), "Synthetic summary");
   await page.getByText("My résumés").click();
   page.once("dialog", dialog => dialog.accept());
   await page.getByText("Delete", { exact: true }).click();

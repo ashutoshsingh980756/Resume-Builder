@@ -8,6 +8,7 @@ import dynamic from "next/dynamic";
 import { catalog, templateIds, resolveTemplate } from "./catalog";
 import type { Draft, SavedResume } from "./schema";
 
+import RevisionHistory from "./components/RevisionHistory";
 import ResumeViewer from "./components/ResumeViewer";
 
 const ResumeEditor = dynamic(() => import("./components/ResumeEditor"), {
@@ -40,6 +41,9 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
           <input aria-label="Résumé title" value={draft.title} maxLength={120}
             className="mr-auto min-w-0 border-b border-slate-300 py-2 text-lg font-semibold"
             onChange={event => change({ title: event.target.value })} />
+        )}
+        {record && owner && !dirty && !saving && (
+          <RevisionHistory id={record.id} version={record.version} owner={owner} />
         )}
         {record && !dirty && (
           <Link href={`/resumes/${record.id}/${preview ? "edit" : "preview"}`}>

@@ -37,13 +37,40 @@ export async function createResume(userId: string, draft: Draft, creationKey?: s
 }
 
 export async function updateResume(userId: string, id: string, version: number, draft: Draft) {
-  const result = await prisma.resume.updateMany({
-    where: { id, userId, version },
-    data: { ...draft, version: { increment: 1 } },
+  return prisma.$transaction(async tx => {
+    const previous = await tx.resume.findUnique({
+      where: { id, userId },
+      select: { title: true, templateId: true, content: true, version: true, updatedAt: true },
+    });
+    if (!previous) return "missing";
+    if (previous.version !== version) return "conflict";
+    const result = await tx.resume.updateMany({
+      where: { id, userId, version },
+      data: { ...draft, version: { increment: 1 } },
+    });
+    if (!result.count) return "conflict";
+    await tx.revision.create({
+      data: {
+        resumeId: id, version, savedAt: previous.updatedAt, title: previous.title,
+        templateId: previous.templateId, content: contentSchema.parse(previous.content),
+      },
+    });
+    await tx.revision.deleteMany({ where: { resumeId: id, version: { lte: version - 20 } } });
+    return "saved";
   });
-  if (result.count) return "saved";
-  const owned = await prisma.resume.findUnique({ where: { id, userId }, select: identity });
-  return owned ? "conflict" : "missing";
+}
+
+export async function history(userId: string, id: string) {
+  const row = await prisma.resume.findUnique({
+    where: { id, userId },
+    select: { revisions: {
+      orderBy: { version: "desc" }, take: 20,
+      select: { version: true, savedAt: true, title: true, templateId: true, content: true },
+    } },
+  });
+  return row?.revisions.map(item => ({
+    ...item, templateId: resolveTemplate(item.templateId), content: contentSchema.parse(item.content),
+  }));
 }
 
 export async function deleteResume(userId: string, id: string) {
