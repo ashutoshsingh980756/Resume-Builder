@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, "KAN-*"]
 
 permissions:
   contents: read
@@ -39,3 +39,5 @@ jobs:
       - run: npm test -- --runInBand
       - run: npm run build
       - run: npm run test:integration
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser

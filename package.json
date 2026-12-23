@@ -12,7 +12,8 @@
     "db:local": "sh scripts/local-db.sh",
     "db:stop": "sh scripts/local-db.sh stop",
     "typecheck": "tsc --noEmit",
-    "test:integration": "node --test tests/google-auth.mjs tests/google-password.mjs tests/resumes.mjs"
+    "test:integration": "node --test tests/google-auth.mjs tests/google-password.mjs tests/resumes.mjs",
+    "test:browser": "node --test tests/browser.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.107",
@@ -51,6 +52,7 @@
     "eslint-config-next": "15.4.5",
     "jest": "^30.0.5",
     "jest-environment-jsdom": "^30.0.5",
+    "playwright": "^1.66.1",
     "prisma": "^6.16.2",
     "tailwindcss": "^4",
     "ts-jest": "^29.4.1",
