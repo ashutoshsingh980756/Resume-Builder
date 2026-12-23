@@ -1,7 +1,7 @@
+import { ActionLink } from "@/components/ui/Action";
 import { authPath } from "@/features/auth/auth-paths";
 import resume from "@public/ajay-singh-resume.avif";
 import Image from "next/image";
-import Link from "next/link";
 
 const HeroSection = ({ signedIn }) => {
   const destination = (path) => signedIn ? path : authPath("/login", path);
@@ -18,18 +18,12 @@ const HeroSection = ({ signedIn }) => {
             you can edit each section, preview your changes and save a PDF.
           </p>
           <div className="flex flex-wrap justify-center gap-3 md:justify-start">
-            <Link
-              href={destination("/templates")}
-              className="text-white bg-violet-700 hover:bg-violet-800 focus:outline-none focus:ring-4 focus:ring-violet-300 font-medium rounded-full text-sm px-5 py-2.5 text-center"
-            >
+            <ActionLink href={destination("/templates")}>
               Create new CV
-            </Link>
-            <Link
-              href={destination("/upload")}
-              className="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-full text-sm px-5 py-2.5"
-            >
+            </ActionLink>
+            <ActionLink variant="secondary" href={destination("/upload")}>
               Improve my CV
-            </Link>
+            </ActionLink>
           </div>
         </div>
 

@@ -72,20 +72,24 @@ Restart the app after configuration changes. Visit `/register` or `/login`, cont
 
 | Directory | Responsibility |
 | --- | --- |
-| `src/app/(public)` | Homepage |
+| `src/app/(public)` | Homepage, About and Contact |
 | `src/app/(guest)` | Sign-in, registration and password recovery |
 | `src/app/(protected)` | Dashboard, gallery, résumé pages and résumé import |
 | `src/app/api` | HTTP endpoints for Better Auth, résumés and AI |
 | `src/features/auth` | Auth forms, browser client, callback allowlist and password policy |
 | `src/features/resume` | Editor, draft state, validation, template catalog, renderers and gallery sample |
 | `src/features/ai` | Writing assistant UI and request schema |
-| `src/components` | Shared layout and providers |
+| `src/components/layout` | Header, navigation and footer. Navbar reads the session on the server. Navigation handles menu state and keyboard focus in the browser. |
+| `src/components/ui` | Feature-independent controls. Use ActionLink for destinations and Button for actions. Buttons default to type="button". |
+| `src/styles` | Shared Tailwind theme in tokens.css, form and action styles in controls.css, base styles and page layout in globals.css |
 | `src/server` | Session checks, HTTP guards, Prisma, owner-scoped queries and AI provider access |
 | `src/config/env.server.ts` | Server configuration validation and trusted origins |
 | `prisma` | PostgreSQL schema and versioned migrations |
 | `tests` | Integration tests. Unit tests live beside the modules they exercise. |
 
 Use `@/` for source imports and `@public/` for static assets. Keep client components independent of server modules. Use type-only imports for shared types. Pages compose feature components and call server queries directly. Browser mutations go through route handlers. Route groups organize URLs. Each private page must call `requireUser` or an authenticated loader, and API handlers must check the session independently.
+
+Keep feature-specific controls and validation under `src/features/<feature>`. The app uses locally served Geist. ResumeViewer sets `font-document` so templates can control their own typography in the gallery, editor and PDF. Run `npm run test:print` after changes to shared styles.
 
 To add a template, define its ID and metadata in `features/resume/catalog.ts`, add its renderer under `components/templates` in that feature and register it in `templates.ts`. The gallery, workspace and callback allowlist share the catalog. Classic is the fallback. Keep persisted content compatible when extending `schema.ts` or migrate existing JSON before requiring new fields.
 

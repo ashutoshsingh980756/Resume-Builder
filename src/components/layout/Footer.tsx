@@ -1,10 +1,11 @@
+import Link from "next/link";
+
 export default function Footer() {
   return (
-    <footer className="bg-gray-800 text-white py-4">
-      <div className="container mx-auto text-center">
-        <p>
-          &copy; {new Date().getFullYear()} Resume Builder. All rights reserved.
-        </p>
+    <footer className="border-t border-line bg-surface text-sm text-muted">
+      <div className="page-width flex flex-wrap items-center justify-between gap-x-6 py-3">
+        <p>© {new Date().getFullYear()} Resume Builder</p>
+        <Link className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" href="/contact">Help &amp; support</Link>
       </div>
     </footer>
   );

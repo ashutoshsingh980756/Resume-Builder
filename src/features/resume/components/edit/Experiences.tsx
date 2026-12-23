@@ -1,6 +1,6 @@
 import type { Experience } from "../../schema";
 import AIAssistButton from "@/features/ai/AIAssistButton";
-import { inputClass, TextField } from "../fields";
+import { TextField } from "../fields";
 import EntryList from "./EntryList";
 
 const emptyExperience: Experience = {
@@ -41,7 +41,7 @@ export default function Experiences({ experience, onChange, aiEnabled }: Props) 
           </div>
           <textarea
             aria-label="Job description"
-            className={inputClass}
+            className="field-control"
             rows={3}
             placeholder="What did you do in this role?"
             value={job.description}

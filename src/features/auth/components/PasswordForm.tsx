@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/Action";
 import { AlertCircle, ArrowRight, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
@@ -85,7 +86,7 @@ export default function PasswordForm({
   }
 
   if (mode === "reset" && !token) {
-    return <Link className="text-blue-700" href={authPath("/forgot-password", destination)}>Request a new link</Link>;
+    return <Link className="text-brand-hover" href={authPath("/forgot-password", destination)}>Request a new link</Link>;
   }
 
   return (
@@ -109,17 +110,16 @@ export default function PasswordForm({
       {mode === "login" && (
         <div className="flex flex-wrap justify-between gap-2">
           <label><input type="checkbox" name="remember" /> Remember me</label>
-          {canRecover && <Link className="text-blue-700 hover:underline" href={authPath("/forgot-password", destination)}>Forgot password?</Link>}
+          {canRecover && <Link className="text-brand-hover hover:underline" href={authPath("/forgot-password", destination)}>Forgot password?</Link>}
         </div>
       )}
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-rose-800">{error}</p>}
       {message && <p role="status" className="text-green-800">{message}</p>}
-      <button type="submit" disabled={!enabled || pending || Object.keys(errors).length > 0}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-base font-semibold text-white shadow-sm transition enabled:cursor-pointer enabled:hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600 disabled:shadow-none">
+      <Button type="submit" disabled={!enabled || pending || Object.keys(errors).length > 0} className="w-full">
         {pending ? <><LoaderCircle className="animate-spin" size={18} /> Please wait…</> : (
           <>{labels[mode]} <ArrowRight size={18} aria-hidden="true" /></>
         )}
-      </button>
+      </Button>
     </form>
   );
 }

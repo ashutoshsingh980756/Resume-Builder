@@ -6,7 +6,7 @@ import Experiences from "./edit/Experiences";
 import Educations from "./edit/Educations";
 import AIAssistButton, { unavailableMessage } from "@/features/ai/AIAssistButton";
 
-import { inputClass, TextField } from "./fields";
+import { TextField } from "./fields";
 
 type Props = {
   data: Resume;
@@ -44,7 +44,7 @@ export default function ResumeEditor({ data, aiEnabled, onChange }: Props) {
           value={data.summary}
           onChange={event => update({ summary: event.target.value })}
           rows={4}
-          className={inputClass}
+          className="field-control"
         />
       </div>
       <Skills skills={data.skills} onChange={skills => update({ skills })} />

@@ -3,9 +3,6 @@ import { useId, useState } from "react";
 import type { FieldName } from "../password-form";
 import { minPasswordLength, maxPasswordLength } from "../password-policy";
 
-const input = "mt-1.5 block w-full rounded-xl border bg-white px-3.5 py-2.5 text-base font-normal text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:ring-4";
-
-const neutral = "border-slate-300 focus:border-indigo-600 focus:ring-indigo-100";
 const fieldLabels = {
   name: "Full name",
   email: "Email address",
@@ -24,9 +21,6 @@ export default function Field({ name, error, newPassword, matched }: {
   const Icon = visible ? EyeOff : Eye;
   const secret = name === "password" || name === "confirm";
   const hint = newPassword && name === "password";
-  let border = neutral;
-  if (error) border = "border-rose-500 focus:ring-rose-100";
-  else if (matched) border = "border-emerald-500 focus:ring-emerald-100";
 
   const type = secret && !visible ? "password" : "text";
   const passwordHint = newPassword ? "new-password" : "current-password";
@@ -35,11 +29,11 @@ export default function Field({ name, error, newPassword, matched }: {
 
   return (
     <div>
-      <label className="font-medium" htmlFor={id}>{fieldLabels[name]}</label>
+      <label className="field-label" htmlFor={id}>{fieldLabels[name]}</label>
       <div className="relative">
         <input
           id={id}
-          className={`${input} ${border} ${secret ? "pr-12" : ""}`}
+          className={`field-control ${matched ? "border-success" : ""} ${secret ? "pr-12" : ""}`}
           type={name === "email" ? "email" : type}
           name={name}
           placeholder={placeholders[name]}
@@ -56,7 +50,7 @@ export default function Field({ name, error, newPassword, matched }: {
             aria-label={`${visible ? "Hide" : "Show"} ${name === "confirm" ? "password confirmation" : "password"}`}
             aria-controls={id}
             onClick={() => setVisible(value => !value)}
-            className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-lg text-gray-600 hover:text-blue-700 focus-visible:outline-blue-600"
+            className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-lg text-gray-600 hover:text-brand-hover focus-visible:outline-blue-600"
           >
             <Icon size={19} aria-hidden="true" />
           </button>
@@ -64,11 +58,11 @@ export default function Field({ name, error, newPassword, matched }: {
       </div>
       <div id={`${id}-hint`} aria-live="polite" className="text-xs">
         {error ? (
-          <span className="mt-1.5 flex items-center gap-1.5 font-medium text-rose-700">
+          <span className="mt-1.5 flex items-center gap-1.5 font-medium text-danger">
             <AlertCircle size={15} aria-hidden="true" />{error}
           </span>
         ) : matched ? (
-          <span className="mt-1.5 flex items-center gap-1.5 font-medium text-emerald-700">
+          <span className="mt-1.5 flex items-center gap-1.5 font-medium text-success">
             <CheckCircle2 size={15} aria-hidden="true" />Passwords match.
           </span>
         ) : hint && (

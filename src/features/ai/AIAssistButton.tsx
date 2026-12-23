@@ -89,7 +89,7 @@ export default function AIAssistButton({
         title={enabled ? "Send these details to Google Gemini for writing help" : unavailableMessage}
         onClick={handleClick}
         disabled={!enabled || loading}
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-violet-600 hover:text-violet-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-hover hover:text-brand-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
       >
         {loading ? (
           <Loader2 size={13} className="animate-spin" />

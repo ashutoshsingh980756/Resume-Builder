@@ -1,0 +1,35 @@
+@layer components {
+  .action {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-transparent px-4 py-2 text-sm font-semibold motion-safe:transition-colors;
+  }
+
+  .action-primary {
+    @apply bg-brand text-white hover:bg-brand-hover;
+  }
+
+  .action-secondary {
+    @apply border-slate-300 bg-surface text-ink hover:border-control hover:bg-canvas;
+  }
+
+  .action-quiet {
+    @apply px-3 text-muted hover:bg-canvas hover:text-ink;
+  }
+
+  .action:disabled {
+    @apply cursor-not-allowed border-transparent bg-slate-100 text-muted;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+
+  .field-control {
+    @apply block min-h-11 w-full rounded-lg border border-control bg-surface px-3 py-2 text-base font-normal text-ink placeholder:text-muted;
+    @apply focus:border-brand focus:outline-2 focus:outline-offset-1 focus:outline-brand;
+    @apply disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted;
+  }
+
+  .field-control[aria-invalid="true"] {
+    @apply border-danger;
+  }
+}

@@ -1,0 +1,18 @@
+@theme {
+  --color-brand: #2563eb;
+  --color-brand-hover: #1d4ed8;
+  --color-brand-soft: #eff6ff;
+  --color-ink: #172033;
+  --color-muted: #526176;
+  --color-canvas: #f8fafc;
+  --color-surface: #fff;
+  --color-line: #e2e8f0;
+  --color-control: #8795a9;
+  --color-danger: #b91c1c;
+  --color-success: #15803d;
+  --font-document: Arial, Helvetica, sans-serif;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+}

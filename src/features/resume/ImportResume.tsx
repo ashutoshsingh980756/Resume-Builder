@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/Action";
 import Link from "next/link";
 import { useState } from "react";
 import ResumeEditor from "./components/ResumeEditor";
@@ -61,13 +62,13 @@ export default function ImportResume({ owner }: { owner: string }) {
 
   return (
     <section className="mx-auto max-w-3xl space-y-5 px-6 py-10">
-      <Link className="text-violet-700" href="/dashboard">My résumés</Link>
-      <h1 className="text-2xl font-bold">Import a résumé</h1>
+      <Link className="text-brand-hover" href="/dashboard">My résumés</Link>
+      <h1 className="page-title">Import a résumé</h1>
       <p>Choose a text-based PDF or UTF-8 text file up to 2 MB and 60,000 characters.
         PDFs can have up to 20 pages. Scans and locked files aren’t supported.</p>
       <p className="text-sm text-slate-600">Your file stays in this browser. Review and correct the fields before saving a new draft.</p>
       <input aria-label="Résumé file" type="file" accept=".txt,.pdf" disabled={busy}
-        className="w-full rounded-xl border border-dashed p-5 file:mr-3 file:rounded-lg file:bg-violet-100 file:p-3"
+        className="w-full rounded-xl border border-dashed p-5 file:mr-3 file:rounded-lg file:bg-brand-soft file:p-3"
         onChange={event => {
           const file = event.target.files?.[0];
           event.target.value = "";
@@ -82,15 +83,15 @@ export default function ImportResume({ owner }: { owner: string }) {
             .filter(field => !draft.content[field].length)
             .map(field => <span className="mr-2 inline-block text-sm text-amber-800" key={field}>Missing {field}</span>)}
           <details>
-            <summary className="cursor-pointer text-violet-700">Compare with extracted text</summary>
+            <summary className="cursor-pointer text-brand-hover">Compare with extracted text</summary>
             <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded bg-slate-50 p-4">{raw}</pre>
           </details>
           <label className="block font-semibold">Résumé title
-            <input className="block w-full rounded border p-2" value={draft.title}
+            <input className="field-control" value={draft.title}
               onChange={event => setDraft({ ...draft, title: event.target.value })} />
           </label>
           <ResumeEditor data={draft.content} onChange={content => setDraft({ ...draft, content })} aiEnabled={false} />
-          <button type="button" className="rounded-lg bg-violet-700 px-5 py-3 text-white" onClick={create}>Save new draft</button>
+          <Button onClick={create}>Save new draft</Button>
         </fieldset>
       )}
       {error && <p role="alert" className="text-red-700">{error}</p>}

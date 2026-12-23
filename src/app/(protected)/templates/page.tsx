@@ -1,8 +1,8 @@
+import { ActionLink } from "@/components/ui/Action";
 import { requireUser } from "@/server/auth/session";
-import Link from "next/link";
 
 import { catalog, templateIds } from "@/features/resume/catalog";
-import { templateRegistry } from "@/features/resume/templates";
+import ResumeViewer from "@/features/resume/components/ResumeViewer";
 import { resumeMockData } from "@/features/resume/sample";
 
 export default async function TemplateListPage() {
@@ -10,7 +10,7 @@ export default async function TemplateListPage() {
   return (
     <div className="max-w-6xl mx-auto py-16 px-4">
       <div className="text-center mb-12">
-        <h1 className="text-3xl md:text-4xl font-bold text-gray-900">
+        <h1 className="page-title">
           Choose a Resume Template
         </h1>
         <p className="mt-3 text-gray-500">
@@ -21,7 +21,6 @@ export default async function TemplateListPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
         {templateIds.map(id => {
           const template = catalog[id];
-          const Preview = templateRegistry[id];
 
           return (
             <div
@@ -34,7 +33,7 @@ export default async function TemplateListPage() {
 
               <div className="h-80 overflow-hidden bg-gray-100 flex items-center justify-center select-none">
                 <div className="w-[896px] shrink-0 scale-[0.35] pointer-events-none shadow-lg">
-                  <Preview data={resumeMockData} />
+                  <ResumeViewer template={id} data={resumeMockData} />
                 </div>
               </div>
 
@@ -45,12 +44,12 @@ export default async function TemplateListPage() {
                 <p className="text-sm text-gray-500 mt-1">
                   {template.description}
                 </p>
-                <Link
+                <ActionLink
                   href={`/resumes/new?template=${id}`}
-                  className="mt-4 inline-flex items-center justify-center w-full rounded-lg bg-gray-900 text-white text-sm font-medium py-2.5 hover:bg-gray-800 transition-colors"
+                  className="mt-4 w-full"
                 >
                   Use This Template
-                </Link>
+                </ActionLink>
               </div>
             </div>
           );

@@ -4,5 +4,5 @@ import type { Resume } from "../schema";
 
 export default function ResumeViewer({ template, data }: { template?: string | null; data: Resume }) {
   const Template = templateRegistry[resolveTemplate(template)];
-  return <Template data={data} />;
+  return <div className="font-document"><Template data={data} /></div>;
 }

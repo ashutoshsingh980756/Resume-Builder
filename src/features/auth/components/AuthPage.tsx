@@ -41,9 +41,9 @@ export default async function AuthPage({
   };
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-gradient-to-br from-indigo-50 via-slate-50 to-violet-50 px-4 py-10">
-      <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-5 text-center shadow-xl shadow-indigo-950/5 sm:p-8">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-950">
+    <div className="flex justify-center px-4 py-10">
+      <section className="w-full max-w-sm py-3 text-center sm:py-8">
+        <h1 className="page-title">
           {titles[mode]}
         </h1>
         {!recovery && destination !== "/dashboard" && (
@@ -53,7 +53,7 @@ export default async function AuthPage({
         )}
         {verified && !error && <p role="status">Email verified. Sign in to continue.</p>}
         {needsLink && (
-          <p role="alert" className="mt-4 rounded-xl bg-indigo-50 p-4 text-left text-sm text-indigo-950">
+          <p role="alert" className="mt-4 rounded-xl bg-brand-soft p-4 text-left text-sm text-ink">
             This email already has a password account. Sign in with your password, then
             select <strong>Connect Google</strong> on your dashboard and choose the same email.
           </p>
@@ -81,7 +81,7 @@ export default async function AuthPage({
             <GoogleButton destination={destination} enabled={Boolean(auth && googleConfigured)} failed={Boolean(failed) && !needsLink} />
           </>
         )}
-        <Link className="mt-6 block text-sm font-medium text-blue-700 hover:underline"
+        <Link className="mt-6 block text-sm font-medium text-brand-hover hover:underline"
           href={authPath(recovery || register ? "/login" : "/register", destination)}>
           {recovery ? "Back to login" : register ? "Already registered? Sign in" : "New here? Create an account"}
         </Link>

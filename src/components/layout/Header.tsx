@@ -1,13 +1,13 @@
-import { FilePenLine } from "lucide-react";
+import { FileText } from "lucide-react";
 import Link from "next/link";
 import NavBar from "./Navbar";
 
 export default function Header() {
   return (
-    <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-4 sm:flex-row sm:px-8 sm:py-5">
-        <Link href="/" className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-950">
-          <FilePenLine aria-hidden="true" className="text-violet-700" size={26} />
+    <header className="relative z-20 border-b border-line bg-surface">
+      <div className="page-width flex min-h-16 items-center justify-between gap-6 md:min-h-18">
+        <Link href="/" className="inline-flex min-h-11 shrink-0 items-center gap-2.5 text-lg font-semibold tracking-tight">
+          <FileText aria-hidden="true" className="text-brand" size={25} strokeWidth={2.2} />
           Resume Builder
         </Link>
         <NavBar />
