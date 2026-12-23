@@ -182,3 +182,9 @@ job and education entries manually. Image-only scans need OCR first.
 Selecting another file replaces the unsaved review. Save new draft sends only
 the edited fields through the normal authenticated API. Existing drafts remain
 unchanged.
+
+Run `npx playwright install firefox webkit` and `npm run test:compatibility`
+to check guest pages, signed-in routes, responsive layouts, template fallback,
+autosave and recovery from an AI timeout. Use the same disposable database and
+production build as the other browser tests. Run each command separately since
+the test servers share a port.
