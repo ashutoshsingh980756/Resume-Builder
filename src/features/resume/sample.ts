@@ -1,64 +1,38 @@
-import { Resume } from "@/features/resume/schema";
+import type { Resume } from "./schema";
+
+// Fictional applicant shared by public examples and template previews.
 export const resumeMockData: Resume = {
-  name: "Ashutosh Singh",
-  email: "ashu@example.com",
-  phone: "123-456-7890",
-  address: "Noida, UP, India",
-  summary:
-    "Senior Frontend Developer with 9+ years of experience building scalable, responsive web apps with React, Next.js, and TypeScript. Focused on performance, accessibility, and clean component architecture.",
+  name: "Mira Kapoor",
+  email: "mira@example.com",
+  phone: "",
+  address: "Pune, India",
+  summary: "Product designer focused on making everyday banking easier for first-time customers.",
   experience: [
     {
-      jobTitle: "Senior Frontend Developer",
-      company: "SiGMA World",
-      startDate: "Aug 2025",
+      jobTitle: "Product designer",
+      company: "Cedar Lane Studio",
+      role: "",
+      startDate: "2022-08",
       endDate: "Present",
-      description:
-        "Built high-performance React features for an online lottery platform, collaborating closely with design and backend teams.",
-      role: "Engineering",
+      description: "Tested a new account setup with 18 customers. Cut the flow from nine screens to five.",
     },
     {
-      jobTitle: "Frontend Developer",
-      company: "CareerBuilder",
-      startDate: "Mar 2020",
-      endDate: "Jul 2025",
-      description:
-        "Owned frontend architecture for a job portal, led accessibility efforts, and mentored junior engineers.",
-      role: "Engineering",
-    },
-    {
-      jobTitle: "Frontend Developer",
-      company: "Mindfire Solutions",
-      startDate: "Oct 2017",
-      endDate: "Sep 2019",
-      description:
-        "Delivered client projects and ran internal training sessions on CSS and HTML best practices.",
-      role: "Engineering",
+      jobTitle: "UX researcher",
+      company: "Fieldwork Lab",
+      role: "",
+      startDate: "2019-06",
+      endDate: "2022-07",
+      description: "Interviewed shop owners and built a research library for three design teams.",
     },
   ],
   education: [
     {
-      school: "I.G.N.O.U",
-      degree: "Bachelor of Computer Applications (BCA)",
-      startDate: "2013",
-      endDate: "2016",
-      institution: "I.G.N.O.U",
-    },
-    {
-      school: "U.P Board",
-      degree: "Intermediate",
-      startDate: "2010",
-      endDate: "2011",
-      institution: "U.P Board",
+      school: "West Park College",
+      degree: "BDes",
+      institution: "School of Design",
+      startDate: "2015",
+      endDate: "2019",
     },
   ],
-  skills: [
-    "React",
-    "Next.js",
-    "TypeScript",
-    "JavaScript",
-    "Tailwind CSS",
-    "Accessibility (WCAG)",
-    "REST APIs",
-    "Git",
-  ],
+  skills: ["Figma", "Prototyping", "Usability testing", "Accessibility"],
 };

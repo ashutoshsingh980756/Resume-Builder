@@ -1,17 +1,29 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { authPath } from "@/features/auth/auth-paths";
+import { catalog, templateIds } from "@/features/resume/catalog";
+import TemplateThumbnail from "@/features/resume/library/TemplateThumbnail";
 
-export default function PickTemplate() {
+export default function PickTemplate({ signedIn }: { signedIn: boolean }) {
   return (
-    <section className="mx-auto max-w-7xl px-4 pb-10">
-      <div className="flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-brand-soft p-6 sm:p-8">
-        <div>
-          <h2 className="text-xl font-semibold text-slate-950">Choose a résumé template</h2>
-          <p className="mt-1 text-slate-600">Preview Classic, Modern and Creative before you start.</p>
-        </div>
-        <Link href="/templates" className="inline-flex items-center gap-2 font-semibold text-brand-hover hover:underline">
-          Browse templates <ArrowRight aria-hidden="true" size={18} />
-        </Link>
+    <section className="page-width pb-16">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-2xl font-semibold tracking-tight">Choose a template</h2>
+        <Link href="/templates" className="text-link">Compare templates</Link>
+      </div>
+      <div className="grid gap-4 md:grid-cols-3">
+        {templateIds.map(id => {
+          const path = "/resumes/new?template=" + id;
+          return (
+            <Link key={id} href={signedIn ? path : authPath("/login", path)} prefetch={false}
+              className="flex items-center gap-4 rounded-lg border border-line p-4 hover:border-brand">
+              <div className="h-24 shrink-0"><TemplateThumbnail template={id} /></div>
+              <div>
+                <h3 className="font-semibold">{catalog[id].name}</h3>
+                <p className="mt-2 text-sm text-muted">{catalog[id].description}</p>
+              </div>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
