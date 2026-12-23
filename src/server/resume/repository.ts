@@ -22,7 +22,17 @@ export async function getResume(userId: string, id: string): Promise<SavedResume
   return { ...row, templateId: resolveTemplate(row.templateId), content: contentSchema.parse(row.content) };
 }
 
-export function createResume(userId: string, draft: Draft) {
+export async function createResume(userId: string, draft: Draft, creationKey?: string) {
+  if (creationKey) {
+    // A lost POST response must not turn the next attempt into a second draft.
+    const inserted = await prisma.resume.createMany({
+      data: [{ ...draft, userId, creationKey }], skipDuplicates: true,
+    });
+    const row = await prisma.resume.findUniqueOrThrow({
+      where: { userId_creationKey: { userId, creationKey } }, select: identity,
+    });
+    return { ...row, replay: !inserted.count };
+  }
   return prisma.resume.create({ data: { ...draft, userId }, select: identity });
 }
 

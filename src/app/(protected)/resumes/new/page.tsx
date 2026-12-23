@@ -16,5 +16,5 @@ export default async function NewResume({ searchParams }: {
       skills: [], experience: [], education: [],
     },
   };
-  return <Workspace key={templateId} initial={draft} aiEnabled={Boolean(geminiApiKey())} />;
+  return <Workspace owner={user.id} key={user.id + templateId} initial={draft} aiEnabled={Boolean(geminiApiKey())} />;
 }

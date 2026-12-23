@@ -54,8 +54,16 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await education.getByText("Remove").click();
   await page.getByText("Write with AI", { exact: true }).first().click();
   await page.locator("#resume-summary").filter({ hasText: "Synthetic summary" }).waitFor();
+  // Simulate a successful insert whose response never reached the editor.
+  await page.route("**/api/resumes", async route => {
+    await route.fetch();
+    await route.abort();
+  }, { times: 1 });
   await save.click();
+  await page.getByText(/Could not confirm save/).waitFor();
+  await page.reload();
   await page.waitForURL("**/resumes/*/edit");
+  assert.equal((await (await page.request.get("/api/resumes")).json()).length, 1);
   await page.reload();
   assert.equal(await title.inputValue(), "Browser draft");
   assert.equal(await summary.inputValue(), "Synthetic summary");

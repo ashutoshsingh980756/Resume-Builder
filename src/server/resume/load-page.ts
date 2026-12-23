@@ -9,5 +9,5 @@ export async function loadResumePage({ params }: ResumePageProps, mode: "edit" |
   const user = await requireUser(`/resumes/${resumeId}/${mode}`);
   const resume = await getResume(user.id, resumeId);
   if (!resume) notFound();
-  return resume;
+  return { resume, owner: user.id };
 }

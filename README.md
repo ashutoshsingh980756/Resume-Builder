@@ -8,7 +8,7 @@ A resume-building app with live template previews and an AI writing assistant, b
 - **Resume editor** — form-based editing of personal details, summary, skills, experience, and education, with a live preview panel side by side
 - **AI writing assistant** — "Write with AI" / "Improve with AI" buttons on the summary and each experience description, with suggestions from Gemini
 - **Resume templates** render as plain React components, so what you see while editing is what you get
-- **Private drafts** — save from the editor, reopen from the dashboard, change templates, preview, print or delete. Saving is explicit. Unsaved changes are held in memory.
+- **Private drafts** — save from the editor, reopen from the dashboard, change templates, preview, print or delete. Edits autosave after a 1.5 second pause. Manual Save remains available.
 
 ## Tech Stack
 
@@ -92,7 +92,7 @@ To add a template, define its ID and metadata in `features/resume/catalog.ts`, a
 ## Data and API contracts
 
 - `GET /api/resumes` lists the current user's titles. `POST /api/resumes` creates a draft with `title`, `templateId` and `content`. The server returns its ID and version.
-- `GET`, `PUT` and `DELETE /api/resumes/[resumeId]` require ownership. Missing and unowned IDs both return 404. PUT requires the entire draft and its latest version. A stale update returns 409 and leaves the newer record intact. Copy any unsaved text before reloading.
+- `GET`, `PUT` and `DELETE /api/resumes/[resumeId]` require ownership. Missing and unowned IDs both return 404. PUT requires the entire draft and its latest version. A stale update returns 409 and leaves the newer record intact. A conflicting edit stays local until you copy or discard it.
 - Résumé bodies are limited to 128 KiB. Zod validates the nested content before persistence. The database stores ownership and version separately from the JSON. The gallery sample never populates a new draft.
 - `POST /api/ai/description` sends the selected text and relevant skills or job details to Gemini 3.1 Flash Lite with minimal thinking when the user activates writing assistance. The response is applied once generation succeeds. The server permits 20 generation attempts per account per UTC clock hour across all instances. A provider failure consumes an attempt. Limits are 16 KiB per request, 4,000 characters of existing text, 60 skills and 512 output tokens. Server timeout is 18 seconds.
 - Write JSON using `Content-Type: application/json`. Anonymous calls return 401, disallowed origins 403, malformed fields 400, oversized requests 413, unsupported content types 415 and exhausted quotas 429. Missing configuration or provider overload returns 503. Provider failures return 502 and timeouts return 504.
@@ -149,3 +149,12 @@ Sharp 0.35.6, a PostCSS 8.5 patch override and refreshed transitive dependencies
 reduced this to four high findings in the Prisma tooling chain (prisma,
 @prisma/config, effect, deepmerge-ts). Review the Prisma 8 migration separately
 before release. Do not run a forced major update against a live database.
+
+### Draft recovery
+
+Apply the creation_key migration before deploying. Retried creates reuse a UUID
+scoped to the owner. Network failures trigger backoff and reconnect retries.
+The editor keeps unsaved text in sessionStorage for this tab, account and draft
+(or new template). Recovery requires available browser storage. Explicit sign-out
+clears this tab’s copies. Close the tab on a shared computer. A different server
+version stops automatic writes. Copy local text before discarding it.

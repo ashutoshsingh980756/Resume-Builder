@@ -10,6 +10,11 @@ export default function LogoutButton() {
     try {
       const result = await authClient.signOut();
       if (!result.error) {
+        try {
+          for (const key of Object.keys(sessionStorage)) {
+            if (key.startsWith("resume:")) sessionStorage.removeItem(key);
+          }
+        } catch { /* Storage may be disabled. */ }
         window.location.replace("/login");
         return;
       }

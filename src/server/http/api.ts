@@ -11,6 +11,8 @@ export async function authenticated(request: Request, action: (userId: string) =
   try {
     const user = await currentUser();
     if (!user) return error(401, "Sign in to continue.");
+    const editor = request.headers.get("X-Editor-Account");
+    if (editor && editor !== user.id) return error(403, "Account changed. Sign back in before saving.");
     const origin = request.headers.get("origin");
     if (origin && !trustedOrigins().includes(origin)) {
       return error(403, "Origin not allowed.");

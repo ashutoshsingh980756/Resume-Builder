@@ -29,3 +29,16 @@ it("saves once, updates with the server version and retains edits on conflict", 
   expect(result.current.draft.title).toBe("New");
   expect(result.current.message).toBe("Newer version");
 });
+
+it("recovers interrupted input only for the owner and pauses on a newer server version", () => {
+  const initial = { id: "first", version: 1, title: "Server", templateId: "modern", content: resumeMockData } as const;
+  const editor = renderHook(() => useResumeDraft(initial, "owner"));
+  act(() => editor.result.current.change({ title: "Local" }));
+  editor.unmount();
+  const other = renderHook(() => useResumeDraft(initial, "other"));
+  expect(other.result.current.draft.title).toBe("Server");
+  const restored = renderHook(() => useResumeDraft({ ...initial, version: 2 }, "owner"));
+  expect(restored.result.current.draft.title).toBe("Local");
+  expect(restored.result.current.conflict).toBe(true);
+  sessionStorage.clear();
+});

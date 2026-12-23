@@ -14,10 +14,10 @@ const ResumeEditor = dynamic(() => import("./components/ResumeEditor"), {
   loading: () => <p>Loading editor…</p>,
 });
 
-type Props = { initial: Draft | SavedResume; preview?: boolean; aiEnabled?: boolean };
+type Props = { owner?: string; initial: Draft | SavedResume; preview?: boolean; aiEnabled?: boolean };
 
-export default function Workspace({ initial, preview = false, aiEnabled = false }: Props) {
-  const { draft, record, dirty, saving, message, change, save } = useResumeDraft(initial);
+export default function Workspace({ owner, initial, preview = false, aiEnabled = false }: Props) {
+  const { draft, record, dirty, saving, message, change, save, conflict, discard } = useResumeDraft(initial, owner);
   const contentRef = useRef<HTMLDivElement>(null);
   const print = useReactToPrint({ contentRef, documentTitle: draft.title,
     pageStyle: `
@@ -37,7 +37,7 @@ export default function Workspace({ initial, preview = false, aiEnabled = false 
           if (dirty && !window.confirm("Leave without saving your changes?")) event.preventDefault();
         }}>My résumés</Link>
         {preview ? <h1 className="mr-auto text-xl font-semibold">{draft.title}</h1> : (
-          <input aria-label="Résumé title" value={draft.title} maxLength={120} disabled={saving}
+          <input aria-label="Résumé title" value={draft.title} maxLength={120}
             className="mr-auto min-w-0 border-b border-slate-300 py-2 text-lg font-semibold"
             onChange={event => change({ title: event.target.value })} />
         )}
@@ -48,14 +48,15 @@ export default function Workspace({ initial, preview = false, aiEnabled = false 
         )}
         <button type="button" onClick={() => print()} className="cursor-pointer rounded-lg border px-4 py-2">Print</button>
         {!preview && (
-          <button type="button" disabled={saving} onClick={save}
+          <button type="button" disabled={saving || conflict} onClick={save}
             className="cursor-pointer rounded-lg bg-violet-700 px-5 py-2 text-white disabled:opacity-50">Save</button>
         )}
       </div>
       <p role="status" className="mb-3 text-sm text-slate-700">{message}</p>
+      {conflict && <button className="mb-4 underline" onClick={discard}>Discard local changes and reload</button>}
       <div className={preview ? "mx-auto max-w-4xl" : "grid gap-6 lg:grid-cols-2"}>
         {!preview && (
-          <fieldset disabled={saving} className="min-w-0 rounded-xl border border-slate-200 p-5">
+          <fieldset className="min-w-0 rounded-xl border border-slate-200 p-5">
             <label className="mb-5 flex items-center gap-3 text-sm font-medium">Template
               <select className="rounded border p-2" value={draft.templateId}
                 onChange={event => change({ templateId: resolveTemplate(event.target.value) })}>
