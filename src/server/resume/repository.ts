@@ -8,7 +8,7 @@ const identity = { id: true, version: true } as const;
 export function listResumes(userId: string) {
   return prisma.resume.findMany({
     where: { userId },
-    select: { id: true, title: true, updatedAt: true },
+    select: { ...identity, title: true, updatedAt: true, templateId: true },
     orderBy: { updatedAt: "desc" },
   });
 }
