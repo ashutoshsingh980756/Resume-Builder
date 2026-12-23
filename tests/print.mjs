@@ -51,6 +51,11 @@ test("print each template from edit and preview", { timeout: 120000 }, async t =
         await page.goto("/resumes/" + id + "/" + mode);
         if (mode === "edit") await page.getByLabel("Full Name").waitFor();
         else await page.waitForFunction(() => Object.keys(document.querySelector("button") || {}).some(key => key.startsWith("__reactProps")));
+        if (mode === "preview") {
+          await page.getByText(count === 1 ? /About 1 page · A4/ : /About [2-9]\d* pages · A4/).waitFor();
+          await page.getByRole("button", { name: "Zoom in" }).click();
+          await page.getByRole("button", { name: "Fit" }).click();
+        }
         await page.getByRole("button", { name: "Print", exact: true }).click();
         await page.waitForFunction(() => Boolean(window.printSample), null, { timeout: 5000 });
         await output.setContent(await page.evaluate(() => window.printSample));

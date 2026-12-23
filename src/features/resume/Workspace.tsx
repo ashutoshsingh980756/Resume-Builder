@@ -10,6 +10,7 @@ import { catalog, templateIds, resolveTemplate } from "./catalog";
 import type { Draft, SavedResume } from "./schema";
 
 import RevisionHistory from "./components/RevisionHistory";
+import PaperPreview from "./components/PaperPreview";
 import ResumeViewer from "./components/ResumeViewer";
 
 const ResumeEditor = dynamic(() => import("./components/ResumeEditor"), {
@@ -111,10 +112,12 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
             <ResumeEditor aiEnabled={aiEnabled} data={draft.content} onChange={content => change({ content })} />
           </fieldset>
         )}
-        <div className={`min-w-0 self-start rounded-xl bg-canvas p-2 lg:sticky lg:top-32 lg:max-h-[75vh] lg:overflow-auto ${showPaper ? "" : "hidden lg:block"}`}>
-          <div ref={contentRef} className="@container break-words">
-            <ResumeViewer template={draft.templateId} data={draft.content} />
-          </div>
+        <div className={`min-w-0 self-start rounded-xl bg-canvas p-2 lg:sticky lg:top-32  ${showPaper ? "" : "hidden lg:block"}`}>
+          <PaperPreview>
+            <div ref={contentRef} className="@container [overflow-wrap:anywhere]">
+              <ResumeViewer template={draft.templateId} data={draft.content} />
+            </div>
+          </PaperPreview>
         </div>
       </div>
     </div>
