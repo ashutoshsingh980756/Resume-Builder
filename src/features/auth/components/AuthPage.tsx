@@ -8,19 +8,20 @@ import PasswordForm from "./PasswordForm";
 import GoogleButton from "./GoogleButton";
 
 export type AuthPageProps = {
-  searchParams: Promise<{ next?: string; failed?: string; error?: string; token?: string; verified?: string }>;
+  searchParams: Promise<{ next?: string; failed?: string; error?: string; token?: string; verified?: string; reset?: string }>;
 };
 
 export default async function AuthPage({
   searchParams,
   mode = "login",
 }: AuthPageProps & { mode?: "login" | "register" | "forgot" | "reset" }) {
-  const { failed, error, token, verified, next } = await searchParams;
+  const { failed, error, token, verified, reset, next } = await searchParams;
   const destination = cvDestination(next);
   if (await currentUser()) redirect(destination);
   const needsLink = error === "account_not_linked";
   const register = mode === "register";
   const recovery = mode === "forgot" || mode === "reset";
+  const expired = mode === "reset" && (!token || Boolean(error));
   const googleFirst = googleConfigured && !localPasswordAuth && !mailConfigured;
   const needsMail = recovery || (!localPasswordAuth && (register || !googleConfigured));
   const missing = process.env.NODE_ENV === "development" ? [
@@ -37,7 +38,7 @@ export default async function AuthPage({
     login: "Welcome back",
     register: "Create your account",
     forgot: "Forgot your password?",
-    reset: "Choose a new password",
+    reset: expired ? "Request a fresh reset link" : "Choose a new password",
   };
 
   return (
@@ -48,17 +49,20 @@ export default async function AuthPage({
         </h1>
         {!recovery && destination !== "/dashboard" && (
           <p className="mt-2 text-sm text-slate-600">
-            {register ? "Create an account" : "Sign in or register"} to {destination === "/settings" ? "manage your account" : destination === "/upload" ? "improve your CV" : "create your CV"}.
+            {register ? "Create an account" : "Sign in or register"} to {destination === "/settings" ? "manage your account" : destination === "/upload" ? "import your résumé" : "continue to your résumé"}.
           </p>
         )}
-        {verified && !error && <p role="status">Email verified. Sign in to continue.</p>}
+        {mode === "forgot" && <p className="mt-3 text-sm text-muted">Enter the email you use to sign in. Reset links expire after 30 minutes.</p>}
+        {reset === "1" && mode === "login" && !error && <p role="status" className="mt-3 text-success">Password updated. Sign in again with your new password.</p>}
+        {expired && <p role="alert" className="my-4 text-muted">This reset link is missing or has expired.</p>}
+        {verified === "1" && !error && <p role="status">Email verified. Sign in to continue.</p>}
         {needsLink && (
           <p role="alert" className="mt-4 rounded-xl bg-brand-soft p-4 text-left text-sm text-ink">
-            This email already has a password account. Sign in with your password, then
+            To link Google, sign in with your password, then
             select <strong>Connect Google</strong> in Settings and choose the same email.
           </p>
         )}
-        {error && !needsLink && !failed && <p role="alert">This link is invalid or expired. Please try again.</p>}
+        {error && !expired && !needsLink && !failed && <p role="alert">This link is invalid or expired. Please try again.</p>}
         {googleFirst && !recovery && (
           <p className="mt-3 text-sm text-gray-600">
             {register ? "Continue with Google to verify your email. Then set a password in Settings." : "No password yet? Sign in with Google, then set one in Settings."}
@@ -68,7 +72,7 @@ export default async function AuthPage({
           destination={destination}
           setupHint={setupHint}
           mode={mode}
-          token={token}
+          token={expired ? undefined : token}
           local={localPasswordAuth}
           canRecover={mailConfigured}
           enabled={Boolean(auth && (!needsMail || mailConfigured))}

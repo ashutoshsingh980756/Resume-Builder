@@ -17,10 +17,7 @@ function authError(code?: string, local?: boolean) {
   if (local && code === "INVALID_ORIGIN") {
     return "This address isn’t configured for sign-in. Open the app at http://localhost:3000 on the development computer.";
   }
-  if (local && code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
-    return "This email is already registered. Sign in instead.";
-  }
-  if (code === "EMAIL_NOT_VERIFIED") return "Verify your email first. Check your inbox for a new link.";
+  if (code === "EMAIL_NOT_VERIFIED") return "Check your inbox for a verification link. Sign in again to request another.";
   return "Check your email and password or try again later.";
 }
 
@@ -37,10 +34,12 @@ export async function submitPassword(request: Request): Promise<Result> {
     case "register": {
       const callbackURL = local ? destination : authPath("/login?verified=1", destination);
       const { data, error } = await authClient.signUp.email({ name, email, password, callbackURL });
-      if (error) return { error: authError(error.code, local) };
+      if (error && error.code !== "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
+        return { error: authError(error.code, local) };
+      }
       if (data?.token) return { redirect: destination };
-      if (local) return { message: "Account created. Sign in to continue." };
-      return { message: "If this address is available, check your email for a verification link. Already registered? Sign in with your original method." };
+      if (local) return { message: "Try signing in with your email and password." };
+      return { message: "Check your inbox for a verification link. To request another, sign in with your email and password." };
     }
     case "forgot": {
       const redirectTo = authPath("/reset-password", destination);
@@ -52,7 +51,7 @@ export async function submitPassword(request: Request): Promise<Result> {
       if (!token) return { error: "Request a new password reset link." };
       const { error } = await authClient.resetPassword({ token, newPassword: password });
       if (error) return { error: "Reset failed. Request a new link and try again." };
-      return { redirect: authPath("/login", destination) };
+      return { redirect: authPath("/login?reset=1", destination) };
     }
     case "setup": {
       if (!setupAction) return { error: "Password setup is unavailable." };
