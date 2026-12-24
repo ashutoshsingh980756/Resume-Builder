@@ -10,6 +10,7 @@ import { catalog, templateIds, resolveTemplate } from "./catalog";
 import type { Draft, SavedResume } from "./schema";
 
 import RevisionHistory from "./components/RevisionHistory";
+import JobReview from "./guidance/JobReview";
 import DesignControls from "./components/DesignControls";
 import PaperPreview from "./components/PaperPreview";
 import ResumeViewer from "./components/ResumeViewer";
@@ -101,6 +102,7 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
               </select>
             </label>
             <DesignControls value={draft.content.design} onChange={design => change({ content: { ...draft.content, design } })} />
+            <JobReview data={draft.content} />
             <ResumeEditor template={draft.templateId} aiEnabled={aiEnabled} data={draft.content} onChange={content => change({ content })} />
           </fieldset>
         )}
