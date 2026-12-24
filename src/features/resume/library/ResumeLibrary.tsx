@@ -34,6 +34,7 @@ export default function ResumeLibrary({ drafts: initial, owner, name }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-5">
         <h1 className="page-title">My résumés</h1>
         <div className="flex flex-wrap gap-2">
+          <ActionLink variant="secondary" href="/applications">Applications</ActionLink>
           <ActionLink variant="secondary" href="/upload"><Upload size={16} />Import</ActionLink>
           <ActionLink href="/templates"><Plus size={18} />New résumé</ActionLink>
         </div>

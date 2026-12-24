@@ -15,6 +15,7 @@ model User {
   image         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+  applications  Application[]
   resumes       Resume[]
   aiQuota       AiQuota?
   sessions      Session[]
@@ -84,6 +85,7 @@ model Resume {
 
   creationKey String?
   revisions Revision[]
+  applications Application[]
 
   @@unique([userId, creationKey])
   @@index([userId, updatedAt])
@@ -110,4 +112,23 @@ model Revision {
 
   @@id([resumeId, version])
   @@map("revision")
+}
+
+model Application {
+  id           String   @id @default(cuid())
+  userId       String
+  owner        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company      String
+  role         String
+  description  String
+  status       String
+  resumeId     String?
+  resume       Resume?  @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  submitted    Int?
+  version      Int      @default(1)
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+  @@index([resumeId])
+  @@map("application")
 }
