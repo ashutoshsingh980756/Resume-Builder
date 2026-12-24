@@ -125,6 +125,10 @@ model Application {
   resumeId     String?
   resume       Resume?  @relation(fields: [resumeId], references: [id], onDelete: SetNull)
   submitted    Int?
+  notes        String   @default("")
+  reminder     String?
+  letter       String   @default("")
+  letterFont   String   @default("Default")
   version      Int      @default(1)
   updatedAt    DateTime @updatedAt
 
