@@ -5,18 +5,23 @@ Review the exact PR commit and its checks before merging. Recheck after any chan
 
 ## Candidate and baseline
 
-- Target for confirmation is https://resume-builder-gilt-iota.vercel.app.
-  Baseline main is `f4d0f6516bf745148ae536c6098ce2c026d756b1`.
-- No new migration, secret or schema change. Prisma stays on 6.16.2.
-  The deepmerge-ts override crosses a major version. Verify a clean install,
-  Prisma generation and deploy against disposable PostgreSQL as well as CRUD.
-- On the baseline, Chrome reported script violations on home (26), login
-  (20) and templates (29). The report-only nonce rotated, but the response
-  scripts lacked it. Enforcing that policy could break hydration.
-- Keep script restrictions report-only. Allow nonced Next.js startup scripts
-  and their dynamically loaded chunks. No additional script origins or inline
-  exceptions approved. Preserve same-origin framing for print, base-uri self,
-  object-src none, HSTS, nosniff and private uncached HTML.
+- Production is https://resume-builder-gilt-iota.vercel.app. Baseline main
+  `faff35e` reported 35 script violations on home, 17 on login and 40 on templates.
+  Reconfirm the current Vercel deployment ID before merging.
+- No migration, secret or dependency change. Compare the applied Prisma checksums
+  with the repository. The existing Prisma tooling overrides remain covered by
+  the clean production dependency audit in CI.
+- Keep scripts report-only. Keep same-origin print framing, base and object
+  restrictions, HSTS, nosniff and uncached documents enforced. No additional
+  script origins, inline or eval exceptions are required.
+- Next 15 reads the CSP from the renderer request. Forwarding it from middleware
+  failed on the hosted deployment. See [Next.js discussion 95259](https://github.com/vercel/next.js/discussions/95259).
+  The production Webpack loader now sets the internal request policy and report-only
+  response header together at the App Router page handler. It overwrites incoming
+  policy values. The root layout forces dynamic rendering. Recheck this integration
+  on each Next upgrade, especially before switching build tools or runtimes.
+- The editor loads on the client to avoid preload links without nonces. Browser
+  validation uses Zod's interpreter to avoid dynamic code generation.
 
 ## Hosted check
 
@@ -25,11 +30,14 @@ with Playwright Chromium installed. Use a public, signed-out origin. This comman
 does not sign into protected previews. It checks the public pages and fails if
 scripts lack matching nonces, even while the app remains usable.
 
-Forwarding a second request policy on preview 9f3b56b did not restore nonces.
-That experiment was removed. Track [Next.js discussion 95259](https://github.com/vercel/next.js/discussions/95259)
-and retest the hosting integration before enforcing script restrictions.
-The baseline deployment dpl_C2L8d5jXHZjpkLUbpYrmkE6AkEWy was listed as a
-rollback candidate. Reconfirm eligibility immediately before release.
+Use `npm run test:browser` for the two-account rehearsal with disposable local
+data. After approval, run `node tests/hosted-release.mjs` with the same production
+origin in `CSP_TEST_ORIGIN` and `SMOKE_ACCOUNTS` pointing to a private temporary
+JSON file outside the repo. Supply two empty test accounts with email and password
+fields and addresses of the form `kan17-<uuid>@example.com`. The check intercepts
+the print frame before the OS print dialog and counts script reports across the
+authenticated flow. Remove only the provisioned test users and their credential
+file even on failure. Verify that no user, session, credential or résumé remains.
 
 ## Before approval
 

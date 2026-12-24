@@ -18,6 +18,8 @@ import PaperPreview from "./components/PaperPreview";
 import ResumeViewer from "./components/ResumeViewer";
 
 const ResumeEditor = dynamic(() => import("./components/ResumeEditor"), {
+  // Mount only when interactive and avoid script preloads without a nonce during SSR.
+  ssr: false,
   loading: () => <p>Loading editor…</p>,
 });
 

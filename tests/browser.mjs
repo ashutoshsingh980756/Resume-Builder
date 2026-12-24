@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { chromium } from "playwright";
 import { setupAuth } from "./auth-fixture.mjs";
 import { checkScriptPolicy } from "./script-policy.mjs";
+import { checkRelease } from "./release.mjs";
 import { startServer } from "./server.mjs";
 
 const { origin, auth, prisma, createFixture } = setupAuth({ origin: "http://127.0.0.1:32191", mail: false });
@@ -360,4 +361,22 @@ test("a returning Google user can set a password once from mobile Settings", asy
   await page.getByRole("button", { name: "Set password" }).click();
   await page.getByText("You can sign in with your email and password.").waitFor();
   assert.equal(await page.locator("input[type=password]").count(), 0);
+});
+
+test("two-account release rehearsal and signed-in script policy", { timeout: 90000 }, async t => {
+  await startServer(t, origin);
+  const helpers = (await createFixture().$context).test;
+  const accounts = [];
+  for (let i = 0; i < 2; i++) {
+    const email = randomUUID() + "@example.com";
+    const password = randomUUID();
+    const user = await helpers.saveUser(helpers.createUser({ email, emailVerified: true, name: "Example" }));
+    t.after(() => helpers.deleteUser(user.id));
+    const { headers } = await helpers.login({ userId: user.id });
+    await auth.api.setPassword({ headers, body: { newPassword: password } });
+    accounts.push({ email, password });
+  }
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL });
+  t.after(() => browser.close());
+  await checkRelease(browser, origin, accounts);
 });
