@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
-import type { Resume } from "../schema";
+import RoleCopy from "./RoleCopy";
+import type { Draft } from "../schema";
 import { compare } from "./compare";
 
-export default function JobReview({ data }: { data: Resume }) {
+export default function JobReview({ draft, owner }: { draft: Draft; owner?: string }) {
+  const data = draft.content;
   const [description, setDescription] = useState("");
   const { matched, missing, tips } = useMemo(() => compare(data, description), [data, description]);
   return <details className="mb-5 rounded-lg border border-line p-3 text-sm">
@@ -26,5 +28,7 @@ export default function JobReview({ data }: { data: Resume }) {
     <ul>{tips.map(({ section, message }, index) => <li key={index} className="mt-2 break-words">
       <a href={"#section-" + section} className="text-link">{section}</a> · {message}
     </li>)}</ul>
+    {owner ? <RoleCopy draft={draft} owner={owner} terms={matched.slice(0, 8).map(t => t.term)} />
+      : <p className="mt-3 text-muted">Save your résumé to create a role-specific copy.</p>}
   </details>;
 }
