@@ -190,3 +190,14 @@ to check guest pages, signed-in routes, responsive layouts, template fallback,
 autosave and recovery from an AI timeout. Use the same disposable database and
 production build as the other browser tests. Run each command separately since
 the test servers share a port.
+
+### Registering résumé layouts
+
+In `src/features/resume`, add an ID and public metadata to `catalog.ts` and
+a matching typed layout in `templates.ts`. Use complete Tailwind classes.
+The registry is exhaustive. Keep saved IDs stable. Add reusable document
+sections under `components/templates` and compose them in `ResumeViewer`.
+Gallery samples, the editor and saved previews all render the same draft.
+Keep page dimensions and the print hook in `print.ts`. No new persistence
+or editing code is needed for a layout. Run the viewer tests and compare
+short and long examples in preview and print with `npm run test:print`.
