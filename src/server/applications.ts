@@ -1,0 +1,15 @@
+import "server-only";
+import { prisma } from "./db/prisma";
+
+import { fields } from "@/features/applications/model";
+
+export async function applications(userId: string) {
+  const rows = await prisma.application.findMany({
+    where: { userId }, orderBy: { updatedAt: "desc" },
+    select: {
+      id: true, version: true, company: true, role: true, description: true, status: true,
+      submitted: true, resumeId: true, resume: { select: { title: true, version: true } },
+    },
+  });
+  return rows.map(row => ({ ...row, status: fields.shape.status.parse(row.status) }));
+}

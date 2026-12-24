@@ -206,6 +206,16 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   ]);
   assert.equal(await summary.inputValue(), "Synthetic summary");
   await page.getByText("My résumés").click();
+  await page.getByRole("link", { name: "Applications" }).click();
+  await page.getByRole("button", { name: "Add application" }).click();
+  await page.getByLabel("Company").fill("Example Studio");
+  await page.getByLabel("Role", { exact: true }).fill("Designer");
+  await page.getByLabel("Submitted résumé").selectOption({ index: 1 });
+  await page.getByText("Save application").click();
+  await page.getByText(/Submitted version/).waitFor();
+  await page.getByLabel("Filter by status").selectOption("Offered");
+  await page.getByText("No applications with this status.").waitFor();
+  await page.getByText("My résumés", { exact: true }).click();
   await page.getByRole("link", { name: "Import", exact: true }).click();
   const file = page.getByLabel("Résumé file");
   const upload = (name, mimeType, buffer) => file.setInputFiles({ name, mimeType, buffer });

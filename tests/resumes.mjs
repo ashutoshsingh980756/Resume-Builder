@@ -75,6 +75,20 @@ test("production routes isolate private drafts and enforce quotas", { timeout: 4
   assert.equal(created.status, 201);
   const { id, version } = await created.json();
   const path = base + "/" + id;
+  const tracker = "/api/applications";
+  const job = { role: "Developer", company: "Test", status: "Applied", description: "TypeScript" };
+  const submission = { id, version };
+  assert.equal((await request(tracker)).status, 401);
+  assert.equal((await request(tracker, other, "POST", { ...job, submission })).status, 409);
+  const added = await request(tracker, owner, "POST", { ...job, submission });
+  assert.equal(added.status, 201);
+  const app = { id: (await added.json()).id, version: 1 };
+  const next = { ...job, ...app, status: "Offered" };
+  assert.deepEqual(await (await request(tracker, other)).json(), []);
+  assert.equal((await request(tracker, other, "PUT", next)).status, 409);
+  assert.equal((await request(tracker, other, "DELETE", app)).status, 409);
+  assert.equal((await request(tracker, owner, "PUT", next)).status, 204);
+  assert.equal((await request(tracker, owner, "PUT", next)).status, 409);
   const gallery = await request("/templates");
   assert.equal(gallery.status, 200);
   assert.ok(!(await gallery.text()).includes(draft.title));
@@ -123,7 +137,13 @@ test("production routes isolate private drafts and enforce quotas", { timeout: 4
   }
   const versions = await (await request(history, owner)).json();
   assert.deepEqual(versions.map(r => r.version), Array.from({ length: 20 }, (_, i) => 22 - i));
+  const [entry] = await (await request(tracker, owner)).json();
+  assert.equal(entry.status, "Offered");
+  assert.equal(entry.submitted, 1);
+  assert.ok(entry.resume.version - entry.submitted > 20);
   assert.equal((await request(path, owner, "DELETE")).status, 204);
+  assert.equal((await (await request(tracker, owner)).json())[0].resumeId, null);
+  assert.equal((await request(tracker, owner, "DELETE", { ...app, version: 2 })).status, 204);
   assert.equal(await prisma.revision.count({ where: { resumeId: id } }), 0);
   assert.equal((await request(path, owner)).status, 404);
 
