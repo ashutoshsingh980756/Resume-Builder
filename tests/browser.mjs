@@ -43,6 +43,10 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
       await page.getByText("How do I download a PDF?").click();
       await page.getByText(/Choose Print in the editor/).waitFor();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.goto("/missing-public-page");
+      await page.getByRole("heading", { name: "We couldn’t find that page" }).waitFor();
+      await page.getByRole("link", { name: "Go home" }).click();
+      await page.getByRole("heading", { name: "Create a résumé for your next role." }).waitFor();
       await page.goto("/templates");
       await page.getByRole("button", { name: "Preview Modern" }).click();
       await page.getByRole("dialog", { name: "Modern example" }).waitFor();
