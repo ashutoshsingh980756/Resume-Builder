@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { chromium } from "playwright";
-import { setupAuth } from "./auth-fixture.mjs";
+import { setupAuth, loadTypeScript } from "./auth-fixture.mjs";
 import { startServer } from "./server.mjs";
 
 const { origin, createFixture, prisma } = setupAuth({ origin: "http://127.0.0.1:32191", mail: false });
 
-test("print each template from edit and preview", { timeout: 120000 }, async t => {
+test("print each template from edit and preview", { timeout: 240000 }, async t => {
   await startServer(t, origin);
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL });
   t.after(() => browser.close());
@@ -33,7 +33,7 @@ test("print each template from edit and preview", { timeout: 120000 }, async t =
       window.top.printSample = "<style>" + css + "</style>" + document.body.outerHTML;
     };
   });
-  for (const templateId of ["classic", "modern", "creative"]) {
+  for (const templateId of loadTypeScript("../src/features/resume/catalog.ts").templateIds) {
     for (const count of [1, 15]) {
       const content = {
         name: "Taylor Sample", email: "taylor@example.com", phone: "", address: "Pune",

@@ -8,6 +8,7 @@ function month(value: string) {
 }
 
 type Props = {
+  kind: "education" | "experience";
   data: Resume;
   heading: string;
   date: string;
@@ -18,11 +19,11 @@ type Props = {
 };
 
 export function History({
-  data, heading, date, section = "mb-4", job = "mb-3", school = "mb-3", separator = " - ",
+  kind, data, heading, date, section = "mb-4", job = "mb-3", school = "mb-3", separator = " - ",
 }: Props) {
   return (
     <>
-      {data.experience.length > 0 && <section className={section}>
+      {kind === "experience" && data.experience.length > 0 && <section className={section}>
         <h2 className={heading}>Experience</h2>
         {data.experience.map((item, index) => (
           <div key={index} className={job}>
@@ -33,7 +34,7 @@ export function History({
           </div>
         ))}
       </section>}
-      {data.education.length > 0 && <section className={section}>
+      {kind === "education" && data.education.length > 0 && <section className={section}>
         <h2 className={heading}>Education</h2>
         {data.education.map((item, index) => (
           <div key={index} className={school}>

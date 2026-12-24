@@ -14,7 +14,7 @@ export default async function TemplateListPage() {
     <section className="page-width py-10 sm:py-14">
       <h1 className="page-title">Compare résumé templates</h1>
       <p className="mt-2 max-w-xl text-muted">
-        Compare the same example in three layouts. You can switch templates later without retyping your details.
+        Compare the same example in {templateIds.length} layouts. You can switch templates later without retyping your details.
       </p>
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {templateIds.map(id => {

@@ -10,7 +10,7 @@ export default function PickTemplate({ signedIn }: { signedIn: boolean }) {
         <h2 className="text-2xl font-semibold tracking-tight">Choose a template</h2>
         <Link href="/templates" className="text-link">Compare templates</Link>
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {templateIds.map(id => {
           const path = "/resumes/new?template=" + id;
           return (
