@@ -9,6 +9,7 @@ import dynamic from "next/dynamic";
 import { catalog, templateIds, resolveTemplate } from "./catalog";
 import type { Draft, SavedResume } from "./schema";
 
+import ShareDialog from "../sharing/ShareDialog";
 import Downloads from "./components/Downloads";
 import RevisionHistory from "./components/RevisionHistory";
 import JobReview from "./guidance/JobReview";
@@ -23,7 +24,7 @@ const ResumeEditor = dynamic(() => import("./components/ResumeEditor"), {
 type Props = { owner?: string; initial: Draft | SavedResume; preview?: boolean; aiEnabled?: boolean };
 
 export default function Workspace({ owner, initial, preview = false, aiEnabled = false }: Props) {
-  const { draft, record, dirty, saving, message, change, save, conflict, discard, canUndo, canRedo, undo, redo } = useResumeDraft(initial, owner);
+  const { draft, record, dirty, saving, message, change, save, conflict, discard, canUndo, canRedo, undo, redo } = useResumeDraft(initial, preview ? undefined : owner);
   const [showPaper, setShowPaper] = useState(preview);
   const positions = useRef([0, 0]);
 
@@ -91,6 +92,7 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
             {preview ? "Edit" : "Preview saved version"}
           </Link>
         )}
+        {record && owner && !dirty && !saving && <ShareDialog owner={owner} resumeId={record.id} version={record.version} draft={draft} />}
         <Button variant="secondary" onClick={() => print()}>Print</Button>
         {record && owner && !saving && !dirty && <Downloads owner={owner} id={record.id} version={record.version} title={draft.title} />}
       </div>
