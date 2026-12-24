@@ -9,6 +9,7 @@ import dynamic from "next/dynamic";
 import { catalog, templateIds, resolveTemplate } from "./catalog";
 import type { Draft, SavedResume } from "./schema";
 
+import Downloads from "./components/Downloads";
 import RevisionHistory from "./components/RevisionHistory";
 import JobReview from "./guidance/JobReview";
 import DesignControls from "./components/DesignControls";
@@ -91,6 +92,7 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
           </Link>
         )}
         <Button variant="secondary" onClick={() => print()}>Print</Button>
+        {record && owner && !saving && !dirty && <Downloads owner={owner} id={record.id} version={record.version} title={draft.title} />}
       </div>
       <div className={preview ? "mx-auto max-w-4xl" : "grid gap-6 lg:grid-cols-2"}>
         {!preview && (

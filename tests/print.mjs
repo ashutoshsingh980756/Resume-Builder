@@ -1,3 +1,4 @@
+import { unzipSync, strFromU8 } from "fflate";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
@@ -36,7 +37,7 @@ test("print each template from edit and preview", { timeout: 240000 }, async t =
   for (const templateId of loadTypeScript("../src/features/resume/catalog.ts").templateIds) {
     for (const count of [1, 15]) {
       const content = {
-        projects: "Sample project", name: "Taylor Sample", email: "taylor@example.com", phone: "", address: "Pune",
+        projects: "Sample project", name: "Taylor García & Co", email: "taylor@example.com", phone: "", address: "Pune",
         summary: "Product engineer building accessible software.", skills: ["Design", "Testing"],
         experience: Array.from({ length: count }, (_, i) => ({
           jobTitle: "Position " + (i + 1), company: "Example", role: "",
@@ -46,6 +47,22 @@ test("print each template from edit and preview", { timeout: 240000 }, async t =
         education: [{ school: "Sample University", degree: "BSc", institution: "", startDate: "", endDate: "" }],
       };
       const { id } = await prisma.resume.create({ data: { userId: user.id, title: "Sample", templateId, content } });
+      for (const format of ["docx", "pdf"]) {
+        const res = await context.request.post("/api/export", { data: { id, version: 1, format }, timeout: 60000 });
+        assert.equal(res.status(), 200, templateId + " " + format);
+        const bytes = await res.body();
+        if (format === "docx") {
+          const parts = unzipSync(bytes);
+          const xml = strFromU8(parts["word/document.xml"]);
+          assert.ok(xml.includes("Taylor García &amp; Co") && xml.includes("Position " + count));
+          assert.ok(strFromU8(parts["word/_rels/document.xml.rels"]).includes("mailto:taylor@example.com"));
+        } else {
+          const raw = bytes.toString("latin1");
+          assert.ok(raw.startsWith("%PDF-") && raw.includes("mailto:taylor@example.com"));
+          const pages = raw.match(/\/Type\s*\/Page\b/g)?.length;
+          assert.ok(count === 1 ? pages === 1 : pages > 1);
+        }
+      }
       for (const mode of ["edit", "preview"]) {
         console.log("Printing", templateId, count, mode);
         await page.goto("/resumes/" + id + "/" + mode);

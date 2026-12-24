@@ -21,3 +21,16 @@ export function paperFor(design?: Design) {
 export function pageCount(height: number, available: number) {
   return Math.max(1, Math.ceil(height / Math.round(available)));
 }
+
+export function pageStyle(design?: Design) {
+  const { margin } = paperFor(design);
+  return `
+      @page { size: A4; margin: ${margin}mm; }
+      @media print {
+        body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+        body * { overflow: visible !important; overflow-wrap: anywhere; box-shadow: none !important; }
+        h2, h3 { break-after: avoid; }
+        section > div:has(h3) { break-inside: avoid; }
+      }
+    `;
+}

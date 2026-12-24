@@ -114,6 +114,11 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   assert.equal(await title.inputValue(), "Browser draft");
   assert.equal(await summary.inputValue(), "Synthetic summary");
   assert.equal(await page.locator("select").first().inputValue(), "modern");
+  await page.route("**/api/export", route => route.abort(), { times: 1 });
+  await page.getByText("Download PDF", { exact: true }).click();
+  await page.getByText(/Download failed/).waitFor();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByText("Download DOCX").click()]);
+  assert.match(download.suggestedFilename(), /docx$/);
   const original = page.url();
   await page.getByText("Compare with a job description").click();
   const copy = page.getByRole("button", { name: "Create role-specific copy" });
