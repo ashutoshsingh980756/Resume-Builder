@@ -1,6 +1,8 @@
 "use client";
 import { DatePickerProvider } from "@/components/providers/DatePickerProvider";
 import type { Resume } from "@/features/resume/schema";
+import SectionControls from "./SectionControls";
+import type { TemplateId } from "../catalog";
 import Skills from "./edit/Skills";
 import Experiences from "./edit/Experiences";
 import Educations from "./edit/Educations";
@@ -9,12 +11,13 @@ import AIAssistButton, { unavailableMessage } from "@/features/ai/AIAssistButton
 import { TextField } from "./fields";
 
 type Props = {
+  template?: TemplateId;
   data: Resume;
   aiEnabled?: boolean;
   onChange: (data: Resume) => void;
 };
 
-export default function ResumeEditor({ data, aiEnabled, onChange }: Props) {
+export default function ResumeEditor({ data, template = "classic", aiEnabled, onChange }: Props) {
   function update(changes: Partial<Resume>) {
     onChange({ ...data, ...changes });
   }
@@ -60,6 +63,7 @@ export default function ResumeEditor({ data, aiEnabled, onChange }: Props) {
         <Educations education={data.education} onChange={education => update({ education })} />
       </DatePickerProvider>
       <Skills skills={data.skills} onChange={skills => update({ skills })} />
+      <SectionControls template={template} data={data} update={update} />
     </div>
   );
 }

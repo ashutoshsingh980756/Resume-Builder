@@ -1,7 +1,6 @@
 import type { TemplateId } from "./catalog";
 
-export type SectionId = "summary" | "education" | "experience" | "skills";
-export const standardOrder: SectionId[] = ["summary", "experience", "education", "skills"];
+import type { SectionId } from "./sections";
 
 export type Layout = {
   order?: SectionId[];
@@ -49,7 +48,7 @@ export const templateRegistry: Record<TemplateId, Layout> = {
     page: "bg-white p-8 text-slate-900", header: "mb-5 border-l-4 border-teal-700 pl-4",
     name: "font-mono text-3xl font-bold tracking-tight", contact: "text-sm text-slate-600",
     heading: "font-mono font-bold text-teal-800 mb-2", date: "font-mono text-sm text-slate-600",
-    separator: " / ", order: ["skills", "summary", "experience", "education"],
+    separator: " / ", order: ["skills", "projects", "summary", "experience", "education"],
   },
   graduate: {
     page: "bg-white p-8 text-gray-900", header: "bg-indigo-50 text-indigo-950 p-5 mb-6",

@@ -101,7 +101,7 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
               </select>
             </label>
             <DesignControls value={draft.content.design} onChange={design => change({ content: { ...draft.content, design } })} />
-            <ResumeEditor aiEnabled={aiEnabled} data={draft.content} onChange={content => change({ content })} />
+            <ResumeEditor template={draft.templateId} aiEnabled={aiEnabled} data={draft.content} onChange={content => change({ content })} />
           </fieldset>
         )}
         <div className={`min-w-0 self-start rounded-xl bg-canvas p-2 lg:sticky lg:top-32  ${showPaper ? "" : "hidden lg:block"}`}>

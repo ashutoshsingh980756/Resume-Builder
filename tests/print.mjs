@@ -36,7 +36,7 @@ test("print each template from edit and preview", { timeout: 240000 }, async t =
   for (const templateId of loadTypeScript("../src/features/resume/catalog.ts").templateIds) {
     for (const count of [1, 15]) {
       const content = {
-        name: "Taylor Sample", email: "taylor@example.com", phone: "", address: "Pune",
+        projects: "Sample project", name: "Taylor Sample", email: "taylor@example.com", phone: "", address: "Pune",
         summary: "Product engineer building accessible software.", skills: ["Design", "Testing"],
         experience: Array.from({ length: count }, (_, i) => ({
           jobTitle: "Position " + (i + 1), company: "Example", role: "",
@@ -60,6 +60,7 @@ test("print each template from edit and preview", { timeout: 240000 }, async t =
         await page.waitForFunction(() => Boolean(window.printSample), null, { timeout: 5000 });
         await output.setContent(await page.evaluate(() => window.printSample));
         assert.equal(await output.locator("button,input,textarea,select").count(), 0);
+        assert.equal(await output.getByText("Sample project").count(), 1);
         assert.equal(await output.locator("h3").count(), count + 1);
         const name = [templateId, count, mode].join("-");
         const pdf = await output.pdf({ path: "print-samples/" + name + ".pdf", preferCSSPageSize: true, printBackground: true });

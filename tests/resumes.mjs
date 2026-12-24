@@ -54,7 +54,8 @@ test("production routes isolate private drafts and enforce quotas", { timeout: 4
   const draft = {
     title: randomUUID(), templateId: "classic",
     content: { name: "Taylor", email: "", phone: "", address: "", summary: randomUUID(),
-      experience: [], education: [], skills: ["Design"] },
+      experience: [], education: [], skills: ["Design"], projects: "Sample project",
+      order: ["projects", "skills", "summary", "education", "experience", "languages", "certifications", "achievements"] },
   };
   assert.equal((await request(base, owner, "POST", { ...draft, userId: other.id })).status, 400);
   const key = randomUUID();
