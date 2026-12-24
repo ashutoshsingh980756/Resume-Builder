@@ -39,7 +39,7 @@ export default function SectionControls({ data, template, update }: {
         ? <button type="button" className="text-link min-h-10 text-sm" onClick={() => update({ [id]: "" })}>Add {titles[id]}</button>
         : <>
           <label className="field-label">{titles[id]}
-            <textarea className="field-control" rows={3} placeholder="One entry per line" maxLength={maxDescriptionLength}
+            <textarea aria-label={titles[id]} className="field-control" rows={3} placeholder="One entry per line" maxLength={maxDescriptionLength}
               value={data[id]} onChange={event => update({ [id]: event.target.value })} />
           </label>
           <button type="button" className="text-link min-h-10 text-sm" onClick={() => update({ [id]: undefined })}>Remove {titles[id]}</button>
