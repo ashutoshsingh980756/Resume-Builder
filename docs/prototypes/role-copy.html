@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review a tailored copy · Resume Builder prototype</title>
+<style>
+* { box-sizing: border-box }
+body { margin: auto; max-width: 60rem; padding: 4vh 5vw; font: 1rem/1.55 system-ui; color:#172033 }
+h1,h2,h3 { line-height:1.2 }
+h2 { font-size:1.25rem }
+select,input,button { display:block; font:inherit; min-height:44px; padding:.55rem .8rem; border-radius:.5rem; border:1px solid #66758a; background:white; color:inherit; width:100% }
+label { font-weight:600 }
+button { cursor:pointer; color:white; background:#1d4ed8; border:0; width:auto; margin-top:1rem }
+button:disabled { background:#e2e8f0; color:#526176; cursor:default }
+#comparison,form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:1.25rem }
+article { border-top:1px solid #cbd5e1; margin-top:1.5rem; overflow-wrap:anywhere }
+input[type=checkbox] { display:inline; width:1.15rem; min-height:1.15rem; vertical-align:middle }
+li { margin-bottom:.7rem }
+:focus-visible { outline:3px solid #2563eb; outline-offset:3px }
+</style>
+<main>
+<p>Resume Builder · Offline prototype</p>
+<h1>Review a tailored copy</h1>
+<p>Choose a fictional résumé and a target role. Matching words move existing experience higher. You can compare the order before making a copy. Nothing leaves this page.</p>
+<form>
+<label>Example résumé<select id="example"></select></label>
+<label>Target role<input id="role" required maxlength="80" placeholder="e.g. Research designer"></label>
+<button>Compare order</button>
+</form>
+<div id="comparison">
+<article id="original"></article>
+<article id="proposal" aria-live="polite"></article>
+</div>
+<section hidden id="review">
+<label><input type="checkbox" id="approve"> I reviewed the proposed order.</label>
+<button id="copy" disabled>Create example copy</button>
+</section>
+<article id="result" aria-live="polite"></article>
+</main>
+<script>
+const profiles = [
+  { name:"Mira Kapoor", role:"Product designer", skills:"Figma, prototyping, usability testing",
+    work:["Designed an account setup flow for mobile banking customers.", "Led research interviews with 18 customers and summarized recurring issues.", "Tested keyboard navigation with the accessibility team."] },
+  { name:"Ishan Rao", role:"Operations analyst", skills:"SQL, spreadsheets, forecasting",
+    work:["Reviewed weekly inventory reports for four stores.", "Built a SQL dashboard for the warehouse team.", "Prepared staffing forecasts for holiday shifts."] },
+  { name:"Rina George", role:"Customer support associate", skills:"Onboarding, documentation, ticket triage",
+    work:["Resolved billing questions for subscription customers.", "Wrote onboarding guides for new support hires.", "Tracked documentation gaps from weekly ticket reviews."] }
+];
+const element = id => document.getElementById(id);
+const example = element("example"), role = element("role"), review = element("review");
+const approve = element("approve"), copy = element("copy");
+profiles.forEach((p,i) => example.add(new Option(p.role, i)));
+let proposal;
+function line(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+function render(destination, title, profile) {
+  const work = document.createElement("ol");
+  for (const text of profile.work) work.append(line("li", text));
+  element(destination).replaceChildren(line("h2",title), line("h3",profile.name), line("p",profile.role), line("p",profile.skills),work);
+}
+function reset() {
+  proposal = undefined;
+  approve.checked = false;
+  copy.disabled = true;
+  review.hidden = true;
+  render("original","Original",profiles[example.value]);
+  element("proposal").replaceChildren();
+  element("result").replaceChildren();
+}
+document.querySelector("form").oninput = reset;
+document.querySelector("form").onsubmit = event => {
+  event.preventDefault();
+  reset();
+  const words = new Set(role.value.toLowerCase().match(/[a-z]{3,}/g));
+  const source = profiles[example.value];
+  const score = text => (text.toLowerCase().match(/[a-z]{3,}/g) || []).filter(word => words.has(word)).length;
+  const work = source.work.slice().sort((a,b) => score(b) - score(a));
+  if (work.every((text,index) => text === source.work[index])) {
+    element("proposal").textContent = "No change suggested. Try a role with a skill already in the example.";
+    return;
+  }
+  proposal = { ...source, work };
+  render("proposal","Proposed order",proposal);
+  review.hidden = false;
+};
+approve.onchange = () => { copy.disabled = !approve.checked; };
+copy.onclick = () => {
+  if (!approve.checked || !proposal) return;
+  render("result","Copy for " + role.value.trim(), structuredClone(proposal));
+  review.hidden = true;
+};
+reset();
+</script>
+</html>
