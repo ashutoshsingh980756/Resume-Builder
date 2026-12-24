@@ -8,7 +8,10 @@ export async function checkScriptPolicy(page, origin) {
       if (event.effectiveDirective.startsWith("script-src")) window.scriptViolations++;
     });
   });
-  const seen = new Set();
+  // An inbound policy must never determine the nonce used by the renderer.
+  const supplied = "script-src 'nonce-dGVzdA=='";
+  await page.setExtraHTTPHeaders({ "Content-Security-Policy": supplied });
+  const seen = new Set(["dGVzdA=="]);
   const failures = [];
   for (const path of ["/login", "/templates", "/", "/"]) {
     const url = new URL(path, origin);
@@ -31,5 +34,6 @@ export async function checkScriptPolicy(page, origin) {
     }), nonce);
     if (!counts.total || counts.unmatched || counts.violations) failures.push({ path, ...counts });
   }
+  await page.setExtraHTTPHeaders({});
   assert.deepEqual(failures, [], "Script policy mismatches: " + JSON.stringify(failures));
 }

@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  webpack(config, { dev, isServer, nextRuntime }) {
+    if (!dev && isServer && nextRuntime === "nodejs") {
+      config.resolveLoader.alias["next-app-loader"] = require.resolve("./scripts/page-policy.cjs");
+    }
+    return config;
+  },
   poweredByHeader: false,
   serverExternalPackages: ["playwright-core", "@sparticuz/chromium", "docx"],
   outputFileTracingIncludes: {

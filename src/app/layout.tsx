@@ -4,6 +4,9 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import "../styles/globals.css";
 
+// Never reuse a document nonce across requests.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Resume Builder",
   description: "Create, edit and print your résumé.",
