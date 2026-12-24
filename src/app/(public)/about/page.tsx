@@ -1,3 +1,5 @@
+import ResumeViewer from "@/features/resume/components/ResumeViewer";
+import { resumeMockData } from "@/features/resume/sample";
 import { ActionLink } from "@/components/ui/Action";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
@@ -31,20 +33,10 @@ export default function AboutPage() {
           </ActionLink>
         </div>
 
-        <div aria-hidden="true" className="flex items-center justify-center overflow-hidden rounded-3xl bg-brand-soft px-7 py-12 sm:py-16">
-          <div className="w-full max-w-xs rotate-3 rounded-md bg-white p-6 shadow-xl shadow-slate-950/10 sm:p-9">
-            <div className="mb-5 h-1.5 w-10 bg-brand" />
-            <p className="text-2xl font-bold tracking-tight">Alex Morgan</p>
-            <p className="mt-1 text-sm text-brand-hover">Product designer</p>
-            {["Profile", "Experience", "Education"].map(label => (
-              <div key={label} className="mt-6 space-y-2">
-                <p className="text-xs font-bold uppercase tracking-widest">{label}</p>
-                <div className="h-1.5 rounded-full bg-slate-200" />
-                <div className="h-1.5 w-4/5 rounded-full bg-slate-200" />
-              </div>
-            ))}
-          </div>
-        </div>
+        <figure className="@container min-w-0 rounded-lg bg-canvas p-3 [overflow-wrap:anywhere]">
+          <ResumeViewer template="modern" data={resumeMockData} />
+          <figcaption className="mt-3 text-center text-sm text-muted">A sample résumé in the Modern layout</figcaption>
+        </figure>
       </div>
       <div className="mt-14 flex flex-wrap items-center justify-between gap-6 border-t border-slate-200 pt-8 lg:mt-20">
         <div className="flex items-center gap-4">
@@ -56,7 +48,7 @@ export default function AboutPage() {
             </a>
           </div>
         </div>
-        <Link href="/contact" className="inline-flex items-center gap-2 font-semibold text-brand-hover hover:underline">Get in touch <ArrowRight aria-hidden="true" size={17} /></Link>
+        <Link href="/contact" className="inline-flex items-center gap-2 font-semibold text-brand-hover hover:underline">Help and contact <ArrowRight aria-hidden="true" size={17} /></Link>
       </div>
     </article>
   );
