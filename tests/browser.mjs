@@ -95,6 +95,11 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   assert.equal(await summary.inputValue(), "");
   await page.getByText("Use suggestion", { exact: true }).click();
   await page.locator("#resume-summary").filter({ hasText: "Synthetic summary" }).waitFor();
+  await page.getByText("Compare with a job description").click();
+  await page.getByLabel("Job posting").fill("Synthetic SQL sql");
+  await page.getByText("SQL (2)", { exact: true }).waitFor();
+  assert.equal(await summary.inputValue(), "Synthetic summary");
+  await page.getByText("Compare with a job description").click();
   // Simulate a successful insert whose response never reached the editor.
   await page.route("**/api/resumes", async route => {
     await route.fetch();
