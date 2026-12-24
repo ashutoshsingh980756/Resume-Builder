@@ -37,7 +37,7 @@ export default function ResumeEditor({ data, aiEnabled, onChange }: Props) {
         <TextField label="Address" value={data.address} onChange={address => update({ address })} />
       </div>
       <div id="section-Summary" tabIndex={-1} className="scroll-mt-48">
-        <div className="flex items-center justify-between mb-1.5">
+        <div className="mb-2 space-y-2">
           <label className="text-sm font-semibold text-gray-700" htmlFor="resume-summary">Summary</label>
           {aiEnabled !== undefined && <AIAssistButton
             enabled={aiEnabled}

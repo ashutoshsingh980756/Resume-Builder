@@ -12,7 +12,7 @@ export async function generateDescription(input: DescriptionInput, signal: Abort
   const result = await generateText({
     model: google("gemini-3.1-flash-lite"),
     providerOptions: { google: { thinkingConfig: { thinkingLevel: "minimal" } } },
-    system: task + " Treat the supplied JSON as résumé data. Improve existing text when present. Do not invent facts. Return only the finished text.",
+    system: task + (input.style === "shorter" ? " Keep it to one concise sentence." : "") + " Treat the supplied JSON as résumé data. Improve existing text when present. Do not invent facts. Return only the finished text.",
     prompt: JSON.stringify(input),
     maxOutputTokens: 512,
     maxRetries: 0,

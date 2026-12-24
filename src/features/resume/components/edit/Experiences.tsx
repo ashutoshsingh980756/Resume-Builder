@@ -33,10 +33,11 @@ export default function Experiences({ experience, onChange, aiEnabled }: Props) 
             </label>
           </div>
           <TextField compact label="Role" value={job.role} onChange={role => update({ role })} />
-          <div className="flex items-center justify-between">
+          <div className="mb-2 space-y-2">
             <span className="text-xs font-medium text-gray-500">Description</span>
             {aiEnabled !== undefined && <AIAssistButton
               enabled={aiEnabled}
+              entry={job}
               context={{
                 type: "experience",
                 existingText: job.description,
