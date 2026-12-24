@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Action";
 
-// A4 with 12 mm margins on all sides. The browser makes the final break decisions.
-const pixelsPerMm = 96 / 25.4;
-const width = 186 * pixelsPerMm;
-const height = 273 * pixelsPerMm;
+import { paper } from "../print";
+
+const { width, height } = paper;
 
 export default function PaperPreview({ children }: { children: ReactNode }) {
   const viewport = useRef<HTMLDivElement>(null);

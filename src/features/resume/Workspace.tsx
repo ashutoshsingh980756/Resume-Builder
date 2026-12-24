@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/Action";
 import Link from "next/link";
 import { useResumeDraft } from "./useResumeDraft";
 import { useEffect, useRef, useState } from "react";
-import { useReactToPrint } from "react-to-print";
+import { useResumePrint } from "./print";
 import dynamic from "next/dynamic";
 import { catalog, templateIds, resolveTemplate } from "./catalog";
 import type { Draft, SavedResume } from "./schema";
@@ -49,17 +49,7 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
     };
   }, [preview, dirty, save, saving, conflict]);
 
-  const contentRef = useRef<HTMLDivElement>(null);
-  const print = useReactToPrint({ contentRef, documentTitle: draft.title,
-    pageStyle: `
-      @page { size: A4; margin: 12mm; }
-      @media print {
-        body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-        body * { overflow: visible !important; overflow-wrap: anywhere; box-shadow: none !important; }
-        h2, h3 { break-after: avoid; }
-        section > div:has(h3) { break-inside: avoid; }
-      }
-    `, });
+  const { contentRef, print } = useResumePrint(draft.title);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
