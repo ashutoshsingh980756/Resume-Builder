@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test:integration": "node --test tests/google-auth.mjs tests/google-password.mjs tests/resumes.mjs",
     "test:browser": "node --test tests/browser.mjs",
+    "test:ui": "node --test tests/ui.mjs",
     "test:print": "node --test tests/print.mjs",
     "test:compatibility": "node --test tests/compatibility.mjs"
   },

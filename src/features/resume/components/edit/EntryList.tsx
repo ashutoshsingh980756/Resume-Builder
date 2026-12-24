@@ -51,7 +51,7 @@ export default function EntryList<T>({ title, items, empty, onChange, children, 
                 onClick={() => move(index, 1)}>Move down</button>
             </>}
             <button type="button" onClick={() => remove(index)}
-              className="inline-flex items-center gap-1 text-xs text-red-500 hover:text-red-600 cursor-pointer">
+              className="inline-flex items-center gap-1 min-h-11 text-sm text-danger hover:underline cursor-pointer">
               <Trash2 size={13} /> Remove
             </button>
           </div>

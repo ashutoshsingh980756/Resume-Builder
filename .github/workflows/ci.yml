@@ -44,3 +44,5 @@ jobs:
       - run: npm run test:compatibility
       - run: npm run test:print
         timeout-minutes: 5
+      - run: npm run test:ui
+        timeout-minutes: 5

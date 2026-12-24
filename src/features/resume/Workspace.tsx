@@ -63,20 +63,20 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <div className="sticky top-0 z-10 mb-4 border-b border-line bg-surface py-2">
+      <div className={`mb-4 border-b border-line bg-surface py-2 ${preview ? "" : "sticky top-0 z-10"}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
 
         <Link href="/dashboard" className="text-link text-sm" onNavigate={event => {
           if (dirty && !window.confirm("Leave without saving your changes?")) event.preventDefault();
         }}>My résumés</Link>
-        {preview ? <h1 className="mr-auto text-xl font-semibold">{draft.title}</h1> : (
+        {preview ? <h1 title={draft.title} className="mr-auto min-w-0 truncate text-xl font-semibold">{draft.title}</h1> : (
           <input aria-label="Résumé title" value={draft.title} maxLength={120}
             className="min-w-0 flex-1 border-b border-line py-2 text-base font-semibold"
             onChange={event => change({ title: event.target.value })} />
         )}
         {!preview && <Button disabled={saving || conflict} onClick={save}>Save</Button>}
       </div>
-      <div className="flex flex-wrap items-center gap-x-3 text-sm">
+      <div className="flex flex-wrap items-center gap-x-1 text-sm sm:gap-x-3">
         {!preview && <>
           <div role="group" aria-label="Workspace view" className="flex lg:hidden">
             <Button variant="quiet" aria-pressed={!showPaper} className="aria-pressed:bg-brand-soft" onClick={() => switchPanel(false)}>Edit</Button>

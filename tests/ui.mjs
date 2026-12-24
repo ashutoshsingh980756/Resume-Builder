@@ -1,0 +1,107 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { test } from "node:test";
+import { chromium } from "playwright";
+import { setupAuth, loadTypeScript } from "./auth-fixture.mjs";
+import { startServer } from "./server.mjs";
+
+const { origin, prisma, createFixture } = setupAuth({ origin: "http://127.0.0.1:32191", mail: false });
+const { resumeMockData } = loadTypeScript("../src/features/resume/sample.ts");
+
+test("keyboard flow, reflow and synthetic screen samples", { timeout: 120000 }, async t => {
+  await startServer(t, origin);
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL });
+  t.after(() => browser.close());
+  const context = await browser.newContext({ baseURL: origin, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+
+  async function check(name, path, ready) {
+    const response = await page.goto(path);
+    assert.equal(response.status(), 200, name);
+    await page.getByText(ready, { exact: true }).first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.ok(overflow <= 1, name + " overflows at " + width + " by " + overflow);
+      if (width === 320 || width === 1440) {
+        await page.screenshot({ path: "ui-samples/" + name + "-" + width + ".png", animations: "disabled" });
+      }
+    }
+  }
+
+  await check("home", "/", "Create a résumé for your next role.");
+  const ratios = await page.evaluate(() => {
+    const theme = getComputedStyle(document.documentElement);
+    function luminance(token) {
+      const hex = theme.getPropertyValue("--color-" + token).trim().slice(1);
+      const rgb = hex.length === 3 ? [...hex].map(c => c + c) : hex.match(/../g);
+      return rgb.reduce((sum, channel, index) => {
+        const value = parseInt(channel, 16) / 255;
+        const linear = value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        return sum + linear * [0.2126, 0.7152, 0.0722][index];
+      }, 0);
+    }
+    const pairs = [["surface", "brand"], ["surface", "muted"], ["surface", "ink"], ["surface", "danger"]];
+    return pairs.map(([bg, fg]) => [fg, (luminance(bg) + 0.05) / (luminance(fg) + 0.05)]);
+  });
+  for (const [color, ratio] of ratios) assert.ok(ratio >= 4.5, color + " contrast " + ratio);
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  assert.ok(await skip.evaluate(node => document.activeElement === node && getComputedStyle(node).outlineStyle !== "none"));
+  await page.keyboard.press("Enter");
+  await page.locator("main:focus").waitFor();
+  await check("gallery", "/templates", "Compare résumé templates");
+  const opener = page.getByRole("button", { name: "Preview Modern" });
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("dialog").waitFor();
+  await page.keyboard.press("Escape");
+  assert.ok(await opener.evaluate(node => document.activeElement === node));
+  await check("login", "/login", "Welcome back");
+  await check("register", "/register", "Create your account");
+  await check("forgot", "/forgot-password", "Forgot your password?");
+  await check("reset", "/reset-password", "Request a fresh reset link");
+  const recovery = page.getByRole("link", { name: "Request a new link" });
+  assert.equal(await recovery.getAttribute("href"), "/forgot-password");
+  await check("help", "/contact", "Help and contact");
+  await check("about", "/about", "Make your experience easy to see.");
+
+  const helpers = (await createFixture().$context).test;
+  const user = await helpers.saveUser(helpers.createUser({
+    email: randomUUID() + "@example.com", name: "Sample Applicant", emailVerified: true,
+  }));
+  t.after(() => helpers.deleteUser(user.id));
+  const { cookies } = await helpers.login({ userId: user.id });
+  await context.addCookies(cookies.map(({ name, value }) => ({ name, value, url: origin })));
+  await check("empty", "/dashboard", "Your saved résumés will appear here.");
+  const rows = Array.from({ length: 20 }, (_, index) => ({
+    userId: user.id, title: index === 2 ? "A".repeat(120) : "Design application " + (index + 1),
+    templateId: ["modern", "classic", "creative"][index % 3], content: resumeMockData,
+    updatedAt: new Date(Date.UTC(2026, 0, 25 - index)),
+  }));
+  await prisma.resume.createMany({ data: rows });
+  await check("library", "/dashboard", "Design application 1");
+  await page.getByRole("button", { name: "List view" }).click();
+  await page.setViewportSize({ width: 320, height: 800 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await check("settings", "/settings", "Account settings");
+  await check("import", "/upload", "Import a résumé");
+  const { id } = await prisma.resume.findFirstOrThrow({ where: { userId: user.id, title: rows[2].title } });
+  await check("editor", "/resumes/" + id + "/edit", "Full Name");
+  await page.getByRole("button", { name: "Version history" }).click();
+  await page.getByText("No previous versions yet.").waitFor();
+  await page.keyboard.press("Escape");
+  await check("preview", "/resumes/" + id + "/preview", rows[2].title);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  const region = page.getByRole("region", { name: "Scrollable A4 preview" });
+  assert.ok(await region.evaluate(node => node.scrollWidth > node.clientWidth));
+  await page.getByRole("button", { name: "Fit" }).click();
+  assert.ok(await region.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
+  assert.deepEqual(errors, []);
+});
