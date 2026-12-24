@@ -116,6 +116,10 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.context().setOffline(true);
   const layout = page.getByRole("combobox", { name: "Template", exact: true });
   await title.fill("Offline draft");
+  await page.getByText("Extra sections and display order").click();
+  await page.getByRole("button", { name: "Add Projects" }).click();
+  await page.getByLabel("Projects", { exact: true }).fill("Open Ledger");
+  await page.getByRole("button", { name: "Move Projects up" }).press("Enter");
   await page.getByText("Design and page layout", { exact: true }).click();
   await page.getByLabel("Heading color").selectOption("Forest");
   await page.getByLabel("A4 margins").selectOption("Wide");
@@ -130,6 +134,10 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.reload();
   assert.equal(await title.inputValue(), "Offline draft");
   assert.equal(await layout.inputValue(), "developer");
+  await page.locator(".resume-sheet").getByText("Open Ledger").waitFor();
+  await page.getByText("Extra sections and display order").click();
+  assert.equal(await page.getByLabel("Projects", { exact: true }).inputValue(), "Open Ledger");
+  await page.getByText("Extra sections and display order").click();
   assert.equal(await page.locator(".resume-sheet").first().getAttribute("data-accent"), "Forest");
   await page.getByText("Design and page layout", { exact: true }).click();
   assert.equal(await page.getByLabel("A4 margins").inputValue(), "Wide");

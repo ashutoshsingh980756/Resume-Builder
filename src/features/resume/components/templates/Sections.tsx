@@ -29,7 +29,7 @@ export function Skills({ data: { skills }, layout }: Props) {
       {skills.map((skill, i) => <li key={i}>{skill}</li>)}
     </ul>
   </>;
-  return <section className={layout.order ? "mb-4" : undefined}>
+  return <section className="not-last:mb-4">
     <h2 className={layout.heading}>Skills</h2>
     {layout.skills === "tags" ? <div className="flex flex-wrap gap-2 mt-2">
       {skills.map((skill, i) => <span key={i} className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm">{skill}</span>)}

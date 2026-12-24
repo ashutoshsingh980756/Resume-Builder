@@ -4,6 +4,8 @@ import { shortText, description, skills } from "./field-schemas";
 
 import { designSchema } from "./design";
 
+import { ids } from "./sections";
+
 const dates = { startDate: z.string().max(40), endDate: z.string().max(40) };
 
 const experienceSchema = z.strictObject({
@@ -23,6 +25,11 @@ const educationSchema = z.strictObject({
 });
 
 export const contentSchema = z.strictObject({
+  order: z.array(z.enum(ids)).length(ids.length).refine(order => new Set(order).size === ids.length).optional(),
+  projects: description.optional(),
+  certifications: description.optional(),
+  languages: description.optional(),
+  achievements: description.optional(),
   design: designSchema.optional(),
   name: shortText,
   email: z.union([z.literal(""), z.email().max(254)]),

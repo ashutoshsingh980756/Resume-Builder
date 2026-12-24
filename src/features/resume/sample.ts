@@ -34,5 +34,6 @@ export const resumeMockData: Resume = {
       endDate: "2019",
     },
   ],
+  projects: "Open Ledger — a searchable library of accessible banking patterns.",
   skills: ["Figma", "Prototyping", "Usability testing", "Accessibility"],
 };
