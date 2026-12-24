@@ -83,7 +83,12 @@ test("production routes isolate private drafts and enforce quotas", { timeout: 4
   const added = await request(tracker, owner, "POST", { ...job, submission });
   assert.equal(added.status, 201);
   const app = { id: (await added.json()).id, version: 1 };
-  const next = { ...job, ...app, status: "Offered" };
+  const letterPath = tracker + "/letter";
+  assert.equal((await request(letterPath, other, "POST", app)).status, 404);
+  const suggestion = await (await request(letterPath, owner, "POST", app)).json();
+  assert.ok(suggestion.letter.includes(draft.content.summary));
+  const next = { ...job, ...app, status: "Offered", notes: "Private", letter: suggestion.letter,
+    reminder: "2026-12-25T00:00:00.000Z" };
   assert.deepEqual(await (await request(tracker, other)).json(), []);
   assert.equal((await request(tracker, other, "PUT", next)).status, 409);
   assert.equal((await request(tracker, other, "DELETE", app)).status, 409);
@@ -139,11 +144,18 @@ test("production routes isolate private drafts and enforce quotas", { timeout: 4
   assert.deepEqual(versions.map(r => r.version), Array.from({ length: 20 }, (_, i) => 22 - i));
   const [entry] = await (await request(tracker, owner)).json();
   assert.equal(entry.status, "Offered");
+  assert.equal(entry.letter, suggestion.letter);
+  assert.equal(entry.reminder, next.reminder);
+  const latest = { ...app, version: 2 };
+  assert.equal((await request(letterPath, owner, "POST", latest)).status, 404);
+  assert.equal((await request(tracker, owner, "PUT", { ...next, ...latest, reminder: null })).status, 204);
+  assert.equal((await (await request(tracker, owner)).json())[0].reminder, null);
   assert.equal(entry.submitted, 1);
   assert.ok(entry.resume.version - entry.submitted > 20);
   assert.equal((await request(path, owner, "DELETE")).status, 204);
   assert.equal((await (await request(tracker, owner)).json())[0].resumeId, null);
-  assert.equal((await request(tracker, owner, "DELETE", { ...app, version: 2 })).status, 204);
+  assert.equal((await request(letterPath, owner, "POST", { ...app, version: 3 })).status, 404);
+  assert.equal((await request(tracker, owner, "DELETE", { ...app, version: 3 })).status, 204);
   assert.equal(await prisma.revision.count({ where: { resumeId: id } }), 0);
   assert.equal((await request(path, owner)).status, 404);
 

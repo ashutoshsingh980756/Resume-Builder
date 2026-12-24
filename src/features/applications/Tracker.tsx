@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import FollowUp from "./FollowUp";
+import { localTime, reminderState } from "./reminders";
+import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Action";
 import { statuses, type Entry } from "./model";
 
@@ -21,6 +23,12 @@ function Submission({ entry }: { entry: Entry }) {
 }
 
 export default function Tracker({ initial, resumes, owner }: { initial: Entry[]; resumes: ResumeChoice[]; owner: string }) {
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [rows, setRows] = useState(initial);
   const [filter, setFilter] = useState("All");
   const [editing, setEditing] = useState<Entry | "new" | null>(null);
@@ -55,7 +63,14 @@ export default function Tracker({ initial, resumes, owner }: { initial: Entry[];
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const choice = resumes.find(item => item.id === form.get("resume"));
-    const data = { company: form.get("company"), role: form.get("role"), description: form.get("description"), status: form.get("status") };
+    const time = String(form.get("reminder") || "");
+    const reminder = time ? new Date(time).toISOString() : null;
+    if (time && localTime(reminder) !== time) {
+      setMessage("This local time is unavailable. Choose another time.");
+      return;
+    }
+    const data = { notes: form.get("notes"), reminder, letter: form.get("letter"), letterFont: form.get("letterFont"),
+      company: form.get("company"), role: form.get("role"), description: form.get("description"), status: form.get("status") };
     if (current) void write("PUT", { ...data, id: current.id, version: current.version });
     else void write("POST", { ...data, submission: choice && { id: choice.id, version: choice.version } });
   }
@@ -82,6 +97,7 @@ export default function Tracker({ initial, resumes, owner }: { initial: Entry[];
         </label>}
         <label className="sm:col-span-2">Job description<textarea name="description" className="field-control" rows={6}
           defaultValue={current?.description} maxLength={20000} /></label>
+        <FollowUp entry={current} owner={owner} />
         <p className="text-sm text-muted sm:col-span-2">The submitted version is fixed when added. Only the latest 20 previous versions are retained. Deleting the résumé removes its link and contents from the tracker.</p>
         <div className="flex flex-wrap gap-2 sm:col-span-2">
           <Button type="submit">Save application</Button>
@@ -103,6 +119,9 @@ export default function Tracker({ initial, resumes, owner }: { initial: Entry[];
           <h2 className="text-lg font-semibold">{row.role}</h2>
           <p>{row.company} · {row.status}</p>
           <Submission entry={row} />
+          {!!now && row.reminder && <p className="mt-1 font-medium text-brand">
+            {reminderState(row.reminder, now)} · {new Date(row.reminder).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} · {Intl.DateTimeFormat().resolvedOptions().timeZone}
+          </p>}
         </div>
         <Button variant="secondary" disabled={busy} onClick={() => setEditing(row)}>Edit</Button>
       </li>)}</ul>

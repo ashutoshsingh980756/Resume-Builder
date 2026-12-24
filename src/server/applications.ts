@@ -8,8 +8,9 @@ export async function applications(userId: string) {
     where: { userId }, orderBy: { updatedAt: "desc" },
     select: {
       id: true, version: true, company: true, role: true, description: true, status: true,
+      notes: true, reminder: true, letter: true, letterFont: true,
       submitted: true, resumeId: true, resume: { select: { title: true, version: true } },
     },
   });
-  return rows.map(row => ({ ...row, status: fields.shape.status.parse(row.status) }));
+  return rows.map(row => ({ ...row, status: fields.shape.status.parse(row.status), letterFont: fields.shape.letterFont.parse(row.letterFont) }));
 }
