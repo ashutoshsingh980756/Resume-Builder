@@ -84,6 +84,7 @@ model Resume {
   updatedAt  DateTime @updatedAt
 
   creationKey String?
+  publications Publication[]
   revisions Revision[]
   applications Application[]
 
@@ -135,4 +136,19 @@ model Application {
   @@index([userId, updatedAt])
   @@index([resumeId])
   @@map("application")
+}
+
+model Publication {
+  id         String @id @default(uuid())
+  resumeId   String
+  resume     Resume @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  kind       String
+  tokenHash  String? @unique
+  content    Json
+  templateId String
+  version    Int
+  createdAt  DateTime @default(now())
+
+  @@unique([resumeId, kind])
+  @@map("publication")
 }

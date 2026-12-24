@@ -9,6 +9,7 @@ import dynamic from "next/dynamic";
 import { catalog, templateIds, resolveTemplate } from "./catalog";
 import type { Draft, SavedResume } from "./schema";
 
+import ShareDialog from "../sharing/ShareDialog";
 import Downloads from "./components/Downloads";
 import RevisionHistory from "./components/RevisionHistory";
 import JobReview from "./guidance/JobReview";
@@ -91,6 +92,7 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
             {preview ? "Edit" : "Preview saved version"}
           </Link>
         )}
+        {record && owner && !dirty && !saving && <ShareDialog owner={owner} resumeId={record.id} version={record.version} draft={draft} />}
         <Button variant="secondary" onClick={() => print()}>Print</Button>
         {record && owner && !saving && !dirty && <Downloads owner={owner} id={record.id} version={record.version} title={draft.title} />}
       </div>
