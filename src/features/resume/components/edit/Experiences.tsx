@@ -11,7 +11,7 @@ const emptyExperience: Experience = {
 type Props = {
   experience: Experience[];
   onChange: (items: Experience[]) => void;
-  aiEnabled: boolean;
+  aiEnabled?: boolean;
 };
 
 export default function Experiences({ experience, onChange, aiEnabled }: Props) {
@@ -35,7 +35,7 @@ export default function Experiences({ experience, onChange, aiEnabled }: Props) 
           <TextField compact label="Role" value={job.role} onChange={role => update({ role })} />
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-gray-500">Description</span>
-            <AIAssistButton
+            {aiEnabled !== undefined && <AIAssistButton
               enabled={aiEnabled}
               context={{
                 type: "experience",
@@ -45,7 +45,7 @@ export default function Experiences({ experience, onChange, aiEnabled }: Props) 
                 role: job.role,
               }}
               onResult={description => update({ description })}
-            />
+            />}
           </div>
           <textarea
             aria-label="Job description"
