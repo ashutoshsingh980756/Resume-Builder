@@ -102,7 +102,7 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
               </select>
             </label>
             <DesignControls value={draft.content.design} onChange={design => change({ content: { ...draft.content, design } })} />
-            <JobReview data={draft.content} />
+            <JobReview draft={draft} owner={record && !dirty && !saving && !conflict ? owner : undefined} />
             <ResumeEditor template={draft.templateId} aiEnabled={aiEnabled} data={draft.content} onChange={content => change({ content })} />
           </fieldset>
         )}

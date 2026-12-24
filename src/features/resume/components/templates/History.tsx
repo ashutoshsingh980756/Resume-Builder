@@ -30,7 +30,7 @@ export function History({
             <h3 className="font-bold">{[item.jobTitle, item.company].filter(Boolean).join(separator)}</h3>
             <p className={date}>{[item.startDate, item.endDate].filter(Boolean).map(month).join(" - ")}</p>
             {item.role && <p>{item.role}</p>}
-            <p>{item.description}</p>
+            <p className="whitespace-pre-line">{item.description}</p>
           </div>
         ))}
       </section>}
