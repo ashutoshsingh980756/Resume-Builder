@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { chromium } from "playwright";
 import { setupAuth } from "./auth-fixture.mjs";
+import { checkScriptPolicy } from "./script-policy.mjs";
 import { startServer } from "./server.mjs";
 
 const { origin, auth, prisma, createFixture } = setupAuth({ origin: "http://127.0.0.1:32191", mail: false });
@@ -27,20 +28,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
     await page.route("**/api/ai/description", route => route.fulfill({ body: "Synthetic summary" }));
     if (checkNavigation) {
       await page.setViewportSize({ width: 320, height: 812 });
-      const seen = new Set();
-      for (const path of ["/templates", "/", "/"]) {
-        const response = await page.goto(path);
-        assert.equal(response.status(), 200);
-        const headers = response.headers();
-        assert.match(headers["cache-control"], /no-store/);
-        const policy = headers["content-security-policy-report-only"];
-        const nonce = policy?.match(/'nonce-([^']+)'/)?.[1];
-        assert.ok(nonce && !seen.has(nonce), "Expected a fresh nonce on " + path);
-        seen.add(nonce);
-        assert.ok(await page.evaluate(expected => document.scripts.length > 0 &&
-          Array.from(document.scripts).every(script => script.nonce === expected), nonce),
-          "Unexpected script nonce on " + path);
-      }
+      await checkScriptPolicy(page, origin);
       const menu = page.getByRole("button", { name: "Open navigation" });
       await page.keyboard.press("Tab");
       assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to content");

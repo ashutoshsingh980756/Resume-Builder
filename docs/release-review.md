@@ -18,6 +18,19 @@ Review the exact PR commit and its checks before merging. Recheck after any chan
   exceptions approved. Preserve same-origin framing for print, base-uri self,
   object-src none, HSTS, nosniff and private uncached HTML.
 
+## Hosted check
+
+Run `CSP_TEST_ORIGIN=https://your-approved-host.example npm run test:headers`
+with Playwright Chromium installed. Use a public, signed-out origin. This command
+does not sign into protected previews. It checks the public pages and fails if
+scripts lack matching nonces, even while the app remains usable.
+
+Forwarding a second request policy on preview 9f3b56b did not restore nonces.
+That experiment was removed. Track [Next.js discussion 95259](https://github.com/vercel/next.js/discussions/95259)
+and retest the hosting integration before enforcing script restrictions.
+The baseline deployment dpl_C2L8d5jXHZjpkLUbpYrmkE6AkEWy was listed as a
+rollback candidate. Reconfirm eligibility immediately before release.
+
 ## Before approval
 
 1. Check KAN-7 and CI on the requested revision. On the hosted preview, load

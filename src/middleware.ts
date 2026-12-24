@@ -7,9 +7,7 @@ export function middleware(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const policy = "script-src 'self' 'nonce-" + nonce + "' 'strict-dynamic'; script-src-attr 'none'";
   const headers = new Headers(request.headers);
-  // Next can read either request header. Overwrite both on every request.
   headers.set("Content-Security-Policy", policy);
-  headers.set("Content-Security-Policy-Report-Only", policy);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy-Report-Only", policy);
   return response;
