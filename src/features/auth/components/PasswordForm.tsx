@@ -41,7 +41,7 @@ export default function PasswordForm({
   function update(event: FormEvent<HTMLFormElement>) {
     const target = event.target;
     if (!(target instanceof HTMLInputElement) || target.type === "checkbox") return;
-    setTouched(previous => ({ ...previous, [target.name]: true }));
+    if (event.type === "blur" || target.value) setTouched(previous => ({ ...previous, [target.name]: true }));
     setErrors(formErrors(event.currentTarget));
     if (event.type === "change") {
       setError("");
