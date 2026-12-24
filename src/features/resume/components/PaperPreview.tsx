@@ -3,11 +3,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Action";
 
-import { paper } from "../print";
+import { pageCount, paperFor, type Design } from "../design";
 
-const { width, height } = paper;
-
-export default function PaperPreview({ children }: { children: ReactNode }) {
+export default function PaperPreview({ children, design }: { children: ReactNode; design?: Design }) {
+  const { width, height } = paperFor(design);
   const viewport = useRef<HTMLDivElement>(null);
   const paper = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(1);
@@ -22,12 +21,12 @@ export default function PaperPreview({ children }: { children: ReactNode }) {
     const observer = new ResizeObserver(() => {
       if (!box.clientWidth) return;
       setFit(Math.min(1, box.clientWidth / width));
-      setPages(Math.max(1, Math.ceil(sheet.scrollHeight / height)));
+      setPages(pageCount(sheet.scrollHeight, height));
     });
     observer.observe(box);
     observer.observe(sheet);
     return () => observer.disconnect();
-  }, []);
+  }, [width, height]);
 
   return (
     <div className="min-w-0">
@@ -54,6 +53,9 @@ export default function PaperPreview({ children }: { children: ReactNode }) {
           ))}
         </div>
       </div>
+      {pages > 1 && <p className="mt-3 text-sm text-muted">
+        Content extends past one page. For a shorter résumé, try tight section spacing or narrow margins under Design and page layout.
+      </p>}
       <p className="mt-3 text-xs leading-5 text-muted">
         Page breaks are estimates. Select Print, then Save as PDF. Check the final layout with A4 paper and browser headers and footers off.
       </p>

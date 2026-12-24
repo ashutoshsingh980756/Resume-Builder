@@ -2,6 +2,7 @@ import type { Draft, Resume } from "./schema";
 
 const sections: [string, (keyof Resume)[]][] = [
   ["personal details", ["name", "email", "phone", "address"]],
+  ["design", ["design"]],
   ["summary", ["summary"]], ["skills", ["skills"]], ["experience", ["experience"]], ["education", ["education"]],
 ];
 

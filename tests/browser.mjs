@@ -116,6 +116,9 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.context().setOffline(true);
   const layout = page.getByRole("combobox", { name: "Template", exact: true });
   await title.fill("Offline draft");
+  await page.getByText("Design and page layout", { exact: true }).click();
+  await page.getByLabel("Heading color").selectOption("Forest");
+  await page.getByLabel("A4 margins").selectOption("Wide");
   for (const id of ["developer", "graduate", "compact", "minimal", "executive", "modern", "developer"]) {
     await layout.selectOption(id);
     assert.equal(await title.inputValue(), "Offline draft");
@@ -127,6 +130,11 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.reload();
   assert.equal(await title.inputValue(), "Offline draft");
   assert.equal(await layout.inputValue(), "developer");
+  assert.equal(await page.locator(".resume-sheet").first().getAttribute("data-accent"), "Forest");
+  await page.getByText("Design and page layout", { exact: true }).click();
+  assert.equal(await page.getByLabel("A4 margins").inputValue(), "Wide");
+  await page.getByRole("button", { name: "Reset design" }).click();
+  await page.getByText("Saved", { exact: true }).waitFor();
   await page.setViewportSize({ width: 375, height: 812 });
   await title.fill("Browser draft");
   await page.getByRole("button", { name: "Undo" }).click();
