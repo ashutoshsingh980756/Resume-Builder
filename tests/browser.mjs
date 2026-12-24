@@ -114,12 +114,19 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   assert.equal((await other.goto(page.url())).status(), 404);
 
   await page.context().setOffline(true);
+  const layout = page.getByRole("combobox", { name: "Template", exact: true });
   await title.fill("Offline draft");
+  for (const id of ["developer", "graduate", "compact", "minimal", "executive", "modern", "developer"]) {
+    await layout.selectOption(id);
+    assert.equal(await title.inputValue(), "Offline draft");
+    assert.equal(await summary.inputValue(), "Synthetic summary");
+  }
   await page.getByText(/Could not confirm save/).waitFor();
   await page.context().setOffline(false);
   await page.getByText("Saved", { exact: true }).waitFor();
   await page.reload();
   assert.equal(await title.inputValue(), "Offline draft");
+  assert.equal(await layout.inputValue(), "developer");
   await page.setViewportSize({ width: 375, height: 812 });
   await title.fill("Browser draft");
   await page.getByRole("button", { name: "Undo" }).click();
