@@ -140,19 +140,17 @@ Modern in order, each with one short page followed by a three-page example.
 
 ### KAN-16 release checks
 
-Production pages receive a per-request nonce and a report-only script policy.
-Inspect the browser console during sign-in, editing, date selection and printing.
-Next.js bootstraps with nonced scripts and loads chunks via strict-dynamic.
-The existing enforced policy remains in effect, including same-origin print
-frames. No CSP reports are sent to third parties. Before enforcing script-src,
-verify nonce freshness and violations on the deployed host, including any injected
-analytics. Avoid caching HTML across requests. Development retains hot reload.
+Keep script restrictions in report-only mode until the deployed HTML passes
+the [release checks](docs/release-review.md). Next.js should nonce bootstrap
+scripts and load chunks via strict-dynamic. Existing base, object and frame
+restrictions stay enforced. Development retains hot reload.
 
-The production lockfile audit initially flagged 12 packages. Next.js 15.5.31,
-Sharp 0.35.6, a PostCSS 8.5 patch override and refreshed transitive dependencies
-reduced this to four high findings in the Prisma tooling chain (prisma,
-@prisma/config, effect, deepmerge-ts). Review the Prisma 8 migration separately
-before release. Do not run a forced major update against a live database.
+Run `npm audit --omit=dev --audit-level=high` after a clean install.
+The Prisma 6.16.2 configuration package pulled in vulnerable versions of
+[deepmerge-ts](https://github.com/advisories/GHSA-ggr8-5vv4-36mx) and
+effect. Scoped overrides address the four production audit findings without
+changing Prisma or the database schema. Revisit both pins on Prisma upgrades
+and rerun generation, migrations and the integration suite.
 
 ### Draft recovery
 

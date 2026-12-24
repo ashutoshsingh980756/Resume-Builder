@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { chromium } from "playwright";
 import { setupAuth } from "./auth-fixture.mjs";
+import { checkScriptPolicy } from "./script-policy.mjs";
 import { startServer } from "./server.mjs";
 
 const { origin, auth, prisma, createFixture } = setupAuth({ origin: "http://127.0.0.1:32191", mail: false });
@@ -27,7 +28,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
     await page.route("**/api/ai/description", route => route.fulfill({ body: "Synthetic summary" }));
     if (checkNavigation) {
       await page.setViewportSize({ width: 320, height: 812 });
-      await page.goto("/");
+      await checkScriptPolicy(page, origin);
       const menu = page.getByRole("button", { name: "Open navigation" });
       await page.keyboard.press("Tab");
       assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to content");

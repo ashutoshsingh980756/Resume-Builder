@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test:integration": "node --test tests/google-auth.mjs tests/google-password.mjs tests/resumes.mjs",
     "test:browser": "node --test tests/browser.mjs",
+    "test:headers": "node tests/hosted-headers.mjs",
     "test:ui": "node --test tests/ui.mjs",
     "test:print": "node --test tests/print.mjs",
     "test:compatibility": "node --test tests/compatibility.mjs"
@@ -65,6 +66,10 @@
     "typescript": "^5"
   },
   "overrides": {
-    "postcss": "^8.5.23"
+    "postcss": "^8.5.23",
+    "@prisma/config@6.16.2": {
+      "deepmerge-ts": "8.0.0",
+      "effect": "3.22.6"
+    }
   }
 }
