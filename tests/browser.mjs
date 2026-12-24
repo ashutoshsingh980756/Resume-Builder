@@ -164,7 +164,13 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   assert.equal(await page.getByPlaceholder("Skill", { exact: true }).count(), 2);
   const sample = await page.context().newPage();
   await sample.setContent("<p>Taylor Example</p><p>taylor@example.com</p><p>Summary</p><p>Product designer</p>");
+  assert.equal(await page.getByText("Write with AI").count(), 0);
+  await upload("broken-replacement.pdf", "application/pdf", Buffer.from("Invalid PDF"));
+  await page.getByText(/Choose a text-based PDF or a UTF-8/).waitFor();
+  assert.equal(await page.getByLabel("Full Name").inputValue(), "Casey Test");
+  page.once("dialog", dialog => dialog.accept());
   await upload("example.pdf", "application/pdf", await sample.pdf());
+  await page.getByText("example.pdf", { exact: true }).waitFor();
   await sample.close();
   await page.getByText("Review imported details").waitFor();
   assert.equal(await page.getByLabel("Full Name").inputValue(), "Taylor Example");

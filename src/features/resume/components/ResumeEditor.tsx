@@ -10,7 +10,7 @@ import { TextField } from "./fields";
 
 type Props = {
   data: Resume;
-  aiEnabled: boolean;
+  aiEnabled?: boolean;
   onChange: (data: Resume) => void;
 };
 
@@ -39,13 +39,13 @@ export default function ResumeEditor({ data, aiEnabled, onChange }: Props) {
       <div id="section-Summary" tabIndex={-1} className="scroll-mt-48">
         <div className="flex items-center justify-between mb-1.5">
           <label className="text-sm font-semibold text-gray-700" htmlFor="resume-summary">Summary</label>
-          <AIAssistButton
+          {aiEnabled !== undefined && <AIAssistButton
             enabled={aiEnabled}
             context={{ type: "summary", existingText: data.summary, skills: data.skills }}
             onResult={summary => update({ summary })}
-          />
+          />}
         </div>
-        {!aiEnabled && <p className="mb-2 text-xs text-slate-600">{unavailableMessage}</p>}
+        {aiEnabled === false && <p className="mb-2 text-xs text-slate-600">{unavailableMessage}</p>}
         <textarea
           id="resume-summary"
           placeholder="Product designer with five years of experience simplifying checkout for small retailers."
