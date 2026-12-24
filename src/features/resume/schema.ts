@@ -2,6 +2,8 @@ import { z } from "zod";
 import { isTemplate, type TemplateId } from "./catalog";
 import { shortText, description, skills } from "./field-schemas";
 
+import { designSchema } from "./design";
+
 const dates = { startDate: z.string().max(40), endDate: z.string().max(40) };
 
 const experienceSchema = z.strictObject({
@@ -21,6 +23,7 @@ const educationSchema = z.strictObject({
 });
 
 export const contentSchema = z.strictObject({
+  design: designSchema.optional(),
   name: shortText,
   email: z.union([z.literal(""), z.email().max(254)]),
   phone: z.string().max(60),

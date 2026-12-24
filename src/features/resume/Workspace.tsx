@@ -10,6 +10,7 @@ import { catalog, templateIds, resolveTemplate } from "./catalog";
 import type { Draft, SavedResume } from "./schema";
 
 import RevisionHistory from "./components/RevisionHistory";
+import DesignControls from "./components/DesignControls";
 import PaperPreview from "./components/PaperPreview";
 import ResumeViewer from "./components/ResumeViewer";
 
@@ -49,7 +50,7 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
     };
   }, [preview, dirty, save, saving, conflict]);
 
-  const { contentRef, print } = useResumePrint(draft.title);
+  const { contentRef, print } = useResumePrint(draft.title, draft.content.design);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -99,11 +100,12 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
                 {templateIds.map(id => <option key={id} value={id}>{catalog[id].name}</option>)}
               </select>
             </label>
+            <DesignControls value={draft.content.design} onChange={design => change({ content: { ...draft.content, design } })} />
             <ResumeEditor aiEnabled={aiEnabled} data={draft.content} onChange={content => change({ content })} />
           </fieldset>
         )}
         <div className={`min-w-0 self-start rounded-xl bg-canvas p-2 lg:sticky lg:top-32  ${showPaper ? "" : "hidden lg:block"}`}>
-          <PaperPreview>
+          <PaperPreview design={draft.content.design}>
             <div ref={contentRef} className="@container [overflow-wrap:anywhere]">
               <ResumeViewer template={draft.templateId} data={draft.content} />
             </div>

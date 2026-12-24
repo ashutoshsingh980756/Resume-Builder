@@ -30,3 +30,18 @@
     @apply font-medium text-brand-hover underline-offset-4 hover:underline;
   }
 }
+
+/* Only the document inherits résumé preferences, including in the print frame. */
+.resume-sheet[data-font="Sans"] { font-family: Arial, sans-serif; }
+.resume-sheet[data-font="Serif"] { font-family: Georgia, serif; }
+.resume-sheet[data-font="Mono"] { font-family: "Courier New", monospace; }
+.resume-sheet:is([data-font="Sans"],[data-font="Serif"],[data-font="Mono"]) :is(h1,h2,h3,p) { font-family: inherit; }
+.resume-sheet[data-size="Small"] > div { font-size: 14px; }
+.resume-sheet[data-size="Large"] > div { font-size: 18px; }
+.resume-sheet[data-accent="Navy"] { --ink: #193454; }
+.resume-sheet[data-accent="Forest"] { --ink: #115740; }
+.resume-sheet[data-accent="Plum"] { --ink: #682c5b; }
+.resume-sheet[data-accent="Charcoal"] { --ink: #292929; }
+.resume-sheet[data-accent]:not([data-accent="Default"]) section h2 { color: var(--ink); }
+.resume-sheet[data-spacing="Tight"] section { margin-bottom: .5rem; }
+.resume-sheet[data-spacing="Relaxed"] section { margin-bottom: 2rem; }
