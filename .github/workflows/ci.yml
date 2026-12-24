@@ -39,8 +39,13 @@ jobs:
       - run: npm test -- --runInBand
       - run: npm run build
       - run: npm run test:integration
-      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npx playwright install-deps chromium firefox webkit
+        timeout-minutes: 10
+      - run: npx playwright install chromium firefox webkit
+        timeout-minutes: 10
       - run: npm run test:browser
       - run: npm run test:compatibility
       - run: npm run test:print
+        timeout-minutes: 5
+      - run: npm run test:ui
         timeout-minutes: 5

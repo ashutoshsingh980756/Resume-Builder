@@ -44,7 +44,7 @@ export default function PaperPreview({ children }: { children: ReactNode }) {
         </div>
       </div>
       <div ref={viewport} tabIndex={0} role="region" aria-label="Scrollable A4 preview"
-        className="max-h-[68dvh] overflow-auto overscroll-contain">
+        className="max-h-[68dvh] overflow-auto">
         <div className="relative mx-auto overflow-hidden bg-white" style={{ width: width * scale, height: pages * height * scale }}>
           <div ref={paper} className="origin-top-left" style={{ width, transform: `scale(${scale})` }}>
             {children}
