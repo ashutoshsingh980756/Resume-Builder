@@ -48,3 +48,5 @@ next-env.d.ts
 /print-samples/
 
 /ui-samples/
+
+/resume-export.css

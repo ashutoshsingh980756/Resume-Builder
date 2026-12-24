@@ -75,6 +75,10 @@ test("production routes isolate private drafts and enforce quotas", { timeout: 4
   assert.equal(created.status, 201);
   const { id, version } = await created.json();
   const path = base + "/" + id;
+  const exportRequest = { id, version, format: "pdf" };
+  assert.equal((await request("/api/export", null, "POST", exportRequest)).status, 401);
+  assert.equal((await request("/api/export", other, "POST", exportRequest)).status, 404);
+  assert.equal((await request("/api/export", owner, "POST", { ...exportRequest, version: 9 })).status, 409);
   const tracker = "/api/applications";
   const job = { role: "Developer", company: "Test", status: "Applied", description: "TypeScript" };
   const submission = { id, version };

@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ["playwright-core", "@sparticuz/chromium", "docx"],
+  outputFileTracingIncludes: {
+    "/api/export": ["./resume-export.css", "./node_modules/@sparticuz/chromium/bin/**"],
+  },
   async headers() {
     return [{
       source: "/:path*",
