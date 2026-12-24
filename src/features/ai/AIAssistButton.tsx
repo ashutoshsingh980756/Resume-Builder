@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Sparkles, Loader2, AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/Action";
 
 import type { DescriptionInput } from "./schema";
 
@@ -31,78 +31,83 @@ async function requestError(response: Response) {
   }
 }
 
-export default function AIAssistButton({
-  enabled,
-  context,
-  onResult,
-}: {
+type Props = {
   enabled: boolean;
   context: DescriptionInput;
+  entry?: object;
   onResult: (text: string) => void;
-}) {
+};
+
+export default function AIAssistButton({ enabled, context, entry, onResult }: Props) {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const hasExisting = Boolean(context.existingText?.trim());
+  const [suggestion, setSuggestion] = useState("");
+  const [error, setError] = useState("");
+  const [style, setStyle] = useState<"clear" | "shorter">("clear");
+  const request = useRef(0);
+  const signature = JSON.stringify(context);
 
-  const label = hasExisting ? "Improve with AI" : "Write with AI";
-  // Avoid overwriting edits made while waiting for Gemini.
-  const latest = useRef({ context, onResult });
-  useEffect(() => { latest.current = { context, onResult }; }, [context, onResult]);
+  // Moving a job or changing any source field invalidates the proposal.
+  useEffect(() => {
+    const current = request.current;
+    setSuggestion("");
+    setLoading(false);
+    setError("");
+    return () => { request.current = current + 1; };
+  }, [signature, entry, enabled]);
 
-  async function handleClick() {
+  async function generate() {
+    const version = request.current;
     setLoading(true);
-    setError(null);
-
+    setError("");
     try {
-      const res = await fetch("/api/ai/description", {
+      const response = await fetch("/api/ai/description", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(context),
+        body: JSON.stringify({ ...context, style }),
         signal: AbortSignal.timeout(20_000),
       });
-
-      if (!res.ok) {
-        setError(await requestError(res));
-        return;
-      }
-      const text = await res.text();
-      if (JSON.stringify(latest.current.context) !== JSON.stringify(context)) {
-        setError("The details changed while writing. Try again.");
-        return;
-      }
-      latest.current.onResult(text);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "TimeoutError") {
-        setError("Timed out after 20s — check your network connection.");
-      } else {
-        setError("Something went wrong. Please try again.");
-      }
+      const message = response.ok ? await response.text() : await requestError(response);
+      if (request.current !== version) return;
+      if (response.ok) setSuggestion(message);
+      else setError(message);
+    } catch {
+      if (request.current === version) setError("Couldn’t get a suggestion. Check your connection and try again.");
     } finally {
-      setLoading(false);
+      if (request.current === version) setLoading(false);
     }
   }
 
+  const label = context.existingText?.trim() ? "Improve with AI" : "Write with AI";
   return (
-    <div className="inline-flex flex-col items-end gap-1">
-      <button
-        type="button"
-        title={enabled ? "Send these details to Google Gemini for writing help" : unavailableMessage}
-        onClick={handleClick}
-        disabled={!enabled || loading}
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-hover hover:text-brand-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
-      >
-        {loading ? (
-          <Loader2 size={13} className="animate-spin" />
-        ) : (
-          <Sparkles size={13} />
-        )}
-        {loading ? "Writing..." : label}
-      </button>
-      {error && (
-        <span className="inline-flex items-center gap-1 text-[11px] text-red-500">
-          <AlertCircle size={11} /> {error}
-        </span>
+    <div className="min-w-0 text-sm">
+      {enabled && (
+        <p className="mb-1 text-xs text-muted">
+          {context.type === "summary"
+            ? "Writing help sends your summary and skills to Google Gemini."
+            : "Writing help sends this job’s title, company, role and description to Google Gemini."}
+        </p>
       )}
+      <div className="flex flex-wrap items-center gap-2">
+        {enabled && <select className="min-h-11 rounded-lg border border-control px-2" aria-label="Writing style"
+          disabled={loading} value={style} onChange={event => setStyle(event.target.value === "shorter" ? "shorter" : "clear")}>
+          <option value="clear">Clarify</option>
+          <option value="shorter">Shorten</option>
+        </select>}
+        <button type="button" onClick={generate} disabled={!enabled || loading}
+          className="min-h-11 font-medium text-brand-hover disabled:text-muted">
+          {loading ? "Writing…" : suggestion ? "Try again" : label}
+        </button>
+      </div>
+      {error && <p role="alert" className="text-danger">{error}</p>}
+      {suggestion && <div className="my-3 rounded-lg border border-line bg-canvas p-3">
+        <p className="font-medium">Suggested wording</p>
+        <p role="status" className="my-3 whitespace-pre-wrap [overflow-wrap:anywhere]">{suggestion}</p>
+        <p className="mb-2 text-xs text-muted">Check the details before using this text.</p>
+        <div className="flex flex-wrap gap-2">
+          <Button disabled={loading} onClick={() => { onResult(suggestion); setSuggestion(""); }}>Use suggestion</Button>
+          <Button variant="quiet" disabled={loading} onClick={() => { setSuggestion(""); setError(""); }}>Dismiss</Button>
+        </div>
+      </div>}
     </div>
   );
 }
