@@ -24,7 +24,7 @@ const ResumeEditor = dynamic(() => import("./components/ResumeEditor"), {
 type Props = { owner?: string; initial: Draft | SavedResume; preview?: boolean; aiEnabled?: boolean };
 
 export default function Workspace({ owner, initial, preview = false, aiEnabled = false }: Props) {
-  const { draft, record, dirty, saving, message, change, save, conflict, discard, canUndo, canRedo, undo, redo } = useResumeDraft(initial, owner);
+  const { draft, record, dirty, saving, message, change, save, conflict, discard, canUndo, canRedo, undo, redo } = useResumeDraft(initial, preview ? undefined : owner);
   const [showPaper, setShowPaper] = useState(preview);
   const positions = useRef([0, 0]);
 
