@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { unzipSync, strFromU8 } from "fflate";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -34,6 +35,35 @@ test("print each template from edit and preview", { timeout: 240000 }, async t =
       window.top.printSample = "<style>" + css + "</style>" + document.body.outerHTML;
     };
   });
+  async function inspectDownload(id, count) {
+    await page.goto("/resumes/" + id + "/edit");
+    await page.getByLabel("Full Name").waitFor();
+    await page.setViewportSize({ width: 320, height: 812 });
+    const dialog = page.getByRole("dialog", { name: "Export résumé" });
+    let requests = 0;
+    let bytes;
+    await page.route("**/api/export", async route => {
+      requests++;
+      const response = await route.fetch({ timeout: 60000 });
+      bytes = await response.body();
+      await route.fulfill({ response });
+    });
+    await page.getByRole("button", { name: "Export", exact: true }).click();
+    await dialog.getByText("Check PDF").click();
+    await dialog.locator("canvas").waitFor({ timeout: 65000 });
+    assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth));
+    assert.match(await dialog.locator("pre").innerText(), /García/);
+    if (count > 1) {
+      await dialog.getByText("Next", { exact: true }).click();
+      await dialog.getByText(/Page 2 of/).waitFor();
+    }
+    const [download] = await Promise.all([page.waitForEvent("download"), dialog.getByText("Download PDF").click()]);
+    assert.equal(requests, 1);
+    assert.deepEqual(await readFile(await download.path()), bytes);
+    await page.unroute("**/api/export");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    return bytes;
+  }
   for (const templateId of loadTypeScript("../src/features/resume/catalog.ts").templateIds) {
     for (const count of [1, 15]) {
       const content = {
@@ -48,15 +78,16 @@ test("print each template from edit and preview", { timeout: 240000 }, async t =
       };
       const { id } = await prisma.resume.create({ data: { userId: user.id, title: "Sample", templateId, content } });
       for (const format of ["docx", "pdf"]) {
-        const res = await context.request.post("/api/export", { data: { id, version: 1, format }, timeout: 60000 });
-        assert.equal(res.status(), 200, templateId + " " + format);
-        const bytes = await res.body();
         if (format === "docx") {
+          const res = await context.request.post("/api/export", { data: { id, version: 1, format }, timeout: 60000 });
+          assert.equal(res.status(), 200, templateId + " " + format);
+          const bytes = await res.body();
           const parts = unzipSync(bytes);
           const xml = strFromU8(parts["word/document.xml"]);
           assert.ok(xml.includes("Taylor García &amp; Co") && xml.includes("Position " + count));
           assert.ok(strFromU8(parts["word/_rels/document.xml.rels"]).includes("mailto:taylor@example.com"));
         } else {
+          const bytes = await inspectDownload(id, count);
           const raw = bytes.toString("latin1");
           assert.ok(raw.startsWith("%PDF-") && raw.includes("mailto:taylor@example.com"));
           const pages = raw.match(/\/Type\s*\/Page\b/g)?.length;
