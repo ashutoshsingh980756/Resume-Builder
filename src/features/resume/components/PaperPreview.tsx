@@ -57,7 +57,7 @@ export default function PaperPreview({ children, design }: { children: ReactNode
         Content extends past one page. For a shorter résumé, try tight section spacing or narrow margins under Design and page layout.
       </p>}
       <p className="mt-3 text-xs leading-5 text-muted">
-        Page breaks are estimates. Select Print, then Save as PDF. Check the final layout with A4 paper and browser headers and footers off.
+        Page breaks are estimates. Use Export to download a PDF or print. For printing, choose A4 and turn browser headers and footers off.
       </p>
     </div>
   );

@@ -14,3 +14,12 @@ export async function applications(userId: string) {
   });
   return rows.map(row => ({ ...row, status: fields.shape.status.parse(row.status), letterFont: fields.shape.letterFont.parse(row.letterFont) }));
 }
+
+export async function upcomingReminders(userId: string) {
+  return prisma.application.findMany({
+    where: { userId, reminder: { gte: new Date().toISOString() } },
+    select: { id: true, company: true, role: true, reminder: true },
+    orderBy: [{ reminder: "asc" }, { id: "asc" }],
+    take: 3,
+  });
+}

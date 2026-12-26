@@ -7,9 +7,9 @@ import type { Draft, SavedResume } from "../schema";
 import ResumeViewer from "./ResumeViewer";
 
 type Revision = Draft & { version: number; savedAt: string };
-type Props = { id: string; version: number; owner: string };
+type Props = { id: string; version: number; disabled?: boolean; owner: string };
 
-export default function RevisionHistory({ id, version, owner }: Props) {
+export default function RevisionHistory({ id, version, owner, disabled }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [latest, setLatest] = useState<SavedResume>();
   const [rows, setRows] = useState<Revision[]>([]);
@@ -76,7 +76,7 @@ export default function RevisionHistory({ id, version, owner }: Props) {
 
   return (
     <>
-      <button type="button" onClick={open}>Version history</button>
+      <button type="button" disabled={disabled} className="min-h-11 disabled:text-muted" onClick={open}>Version history</button>
       <dialog ref={dialog} aria-label="Version history" onCancel={event => { if (busy) event.preventDefault(); }}
         className="m-auto max-h-[90dvh] w-[calc(100%-1rem)] max-w-4xl overflow-auto rounded-xl p-4 backdrop:bg-black/40">
         <div className="sticky top-0 z-10 mb-4 flex flex-wrap items-center gap-3 border-b border-line bg-surface pb-3">

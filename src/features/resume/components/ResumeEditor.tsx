@@ -1,6 +1,8 @@
 "use client";
 import { DatePickerProvider } from "@/components/providers/DatePickerProvider";
 import type { Resume } from "@/features/resume/schema";
+import { focusSection, sectionOrder, titles } from "../sections";
+import { templateRegistry } from "../templates";
 import SectionControls from "./SectionControls";
 import type { TemplateId } from "../catalog";
 import Skills from "./edit/Skills";
@@ -18,16 +20,29 @@ type Props = {
 };
 
 export default function ResumeEditor({ data, template = "classic", aiEnabled, onChange }: Props) {
+  const outline = sectionOrder(data.order ?? templateRegistry[template].order)
+    .filter(id => data[id] !== undefined).map(id => titles[id]);
+  const sections = ["Personal", ...outline, "Extra"];
+  const label = (section: string) => section === "Personal" ? "Personal details" :
+    section === "Extra" ? "Manage sections" : section;
   function update(changes: Partial<Resume>) {
     onChange({ ...data, ...changes });
   }
 
   return (
     <div className="space-y-6 divide-y divide-gray-200 [&>div]:pb-5">
-      <nav aria-label="Résumé sections" className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
-        {["Personal details", "Summary", "Experience", "Education", "Skills"].map(label => (
-          <a className="text-link py-1" key={label} href={"#section-" + label.split(" ")[0]}>{label}</a>
-        ))}
+      <nav aria-label="Résumé sections" className="pb-4 text-sm">
+        <select className="field-control sm:hidden" aria-label="Jump to section" value=""
+          onChange={event => focusSection(event.target.value)}>
+          <option value="" disabled>Jump to section</option>
+          {sections.map(section => <option key={section} value={section}>{label(section)}</option>)}
+        </select>
+        <div className="hidden flex-wrap gap-x-4 gap-y-1 sm:flex">
+          {sections.map(section => (
+            <button type="button" className="text-link py-1" key={section}
+              onClick={() => focusSection(section)}>{label(section)}</button>
+          ))}
+        </div>
       </nav>
       <div id="section-Personal" tabIndex={-1} className="scroll-mt-48 space-y-4">
         <h2 className="text-lg font-semibold">Personal details</h2>

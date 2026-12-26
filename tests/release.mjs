@@ -61,6 +61,7 @@ export async function checkRelease(browser, baseURL, accounts) {
   await owner.getByRole("dialog").waitFor();
   await owner.keyboard.press("Escape");
   await education.getByText("Remove").click();
+  await owner.getByRole("button", { name: "Export", exact: true }).click();
   await owner.getByRole("button", { name: "Print", exact: true }).click();
   for (let i = 0; i < 100 && !await owner.evaluate(() => window.printReady); i++) {
     await new Promise(resolve => setTimeout(resolve, 100));

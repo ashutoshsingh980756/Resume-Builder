@@ -17,3 +17,12 @@ export function moveSection(order: SectionId[], from: number, to: number) {
   }
   return next;
 }
+
+export function focusSection(name: string) {
+  const target = document.getElementById("section-" + name);
+  if (!target) return;
+  const group = target.closest("details");
+  if (group) group.open = true;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "start" });
+}

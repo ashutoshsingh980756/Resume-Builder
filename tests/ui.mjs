@@ -86,7 +86,18 @@ test("keyboard flow, reflow and synthetic screen samples", { timeout: 120000 }, 
   }));
   await prisma.resume.createMany({ data: rows });
   await check("library", "/dashboard", "Design application 1");
+  const search = page.getByRole("searchbox", { name: "Search résumés" });
+  const items = page.getByRole("list", { name: "Saved résumés" }).getByRole("listitem");
+  await search.fill("  DESIGN APPLICATION 1 ");
+  assert.equal(await items.count(), 11);
   await page.getByRole("button", { name: "List view" }).click();
+  await page.getByLabel("Sort résumés").selectOption("oldest");
+  assert.ok((await items.first().innerText()).includes("Design application 19"));
+  await search.fill("nothing matches");
+  await page.getByText("Reset filters").click();
+  assert.equal(await items.count(), 20);
+  const recent = await items.first().getByRole("link").first().getAttribute("href");
+  assert.equal(await page.getByText("Continue editing →").locator("..").getAttribute("href"), recent);
   await page.setViewportSize({ width: 320, height: 800 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await check("settings", "/settings", "Account settings");

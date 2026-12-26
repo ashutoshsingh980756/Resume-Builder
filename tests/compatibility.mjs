@@ -47,7 +47,8 @@ test("responsive pages and autosave", { timeout: 180000 }, async t => {
         await checkWidths(page, path);
       }
       await page.getByLabel("Full Name").waitFor();
-      const template = page.locator("select").first();
+      await page.getByRole("button", { name: "Design", exact: true }).click();
+      const template = page.getByRole("combobox", { name: "Template", exact: true });
       assert.equal(await template.inputValue(), "classic");
       await template.selectOption("modern");
       await page.waitForURL("**/resumes/*/edit");
@@ -63,7 +64,9 @@ test("responsive pages and autosave", { timeout: 180000 }, async t => {
       assert.equal(await job.inputValue(), "Original job description");
       await page.getByText("Saved", { exact: true }).waitFor();
       await page.reload();
+      await page.getByRole("button", { name: "Design", exact: true }).click();
       assert.equal(await template.inputValue(), "modern");
+      await page.getByRole("button", { name: "Content", exact: true }).click();
       assert.equal(await skill.inputValue(), "Design");
       assert.equal(await job.inputValue(), "Original job description");
       await page.getByText("Preview saved version").click();

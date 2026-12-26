@@ -23,7 +23,7 @@ export function compare(data: Resume, description: string) {
   for (const id of ["experience", "education"] as const) {
     for (const item of data[id]) add(titles[id], Object.values(item).join(" "));
   }
-  for (const id of extras) add("Extra", data[id] ?? "");
+  for (const id of extras) add(titles[id], data[id] ?? "");
 
   const counts = new Map<string, { term: string; count: number; section?: string }>();
   for (const term of words(description)) {

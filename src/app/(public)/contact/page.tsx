@@ -8,7 +8,7 @@ const questions = [
   ["Who can access my draft?", "Sign in with the same account to see your drafts. Import reads the file in your browser. Using writing help sends the selected section details to Google Gemini."],
   ["How do I import an existing résumé?", "Sign in and choose Import on your dashboard. Select a text-based PDF or a UTF-8 text file up to 2 MB. Check the extracted details before saving a new draft."],
   ["Can I undo a saved change?", "Open the saved résumé in the editor and choose Version history. Preview a previous version, then select Restore version. You can revisit up to 20 previous saves."],
-  ["How do I download a PDF?", "Choose Print in the editor or preview. If your browser offers Save as PDF, select it as the destination and save the file."],
+  ["How do I download a PDF?", "Choose Export in the editor or preview, then Download PDF. Save any changes first."],
 ];
 
 export default function ContactPage() {

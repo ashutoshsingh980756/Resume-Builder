@@ -16,7 +16,7 @@ export default function SectionControls({ data, template, update }: {
     update({ order: moveSection(order, from, to) });
     announce(titles[order[from]] + " moved to position " + (to + 1));
   }
-  return <details id="section-Extra" className="scroll-mt-48 rounded-lg border border-line p-3">
+  return <details id="section-Extra" tabIndex={-1} className="scroll-mt-48 rounded-lg border border-line p-3">
     <summary className="cursor-pointer text-sm font-semibold">Extra sections and display order</summary>
     <p className="my-3 text-sm text-muted">Drag a row or use the arrows to change the printed order. Empty sections stay hidden. Custom order puts skills in the main column.</p>
     <ol>{order.map((id, i) => <li key={id} draggable className="flex items-center border-b border-line text-sm"
@@ -34,7 +34,7 @@ export default function SectionControls({ data, template, update }: {
     </li>)}</ol>
     <span className="sr-only" aria-live="polite">{notice}</span>
     <button type="button" className="text-link my-3 text-sm" onClick={() => { update({ order: undefined }); announce("Template order restored"); }}>Use template order</button>
-    {extras.map(id => <div className="mt-2" key={id}>
+    {extras.map(id => <div id={"section-" + titles[id]} tabIndex={-1} className="mt-2 scroll-mt-48" key={id}>
       {data[id] === undefined
         ? <button type="button" className="text-link min-h-10 text-sm" onClick={() => update({ [id]: "" })}>Add {titles[id]}</button>
         : <>

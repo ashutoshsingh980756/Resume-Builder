@@ -7,8 +7,8 @@ import { ids } from "../resume/sections";
 import { choices, hasText, labels, selectContent, type Active, type Choice, type Kind } from "./selection";
 import Published from "./Published";
 
-export default function ShareDialog({ owner, resumeId, version, draft }: {
-  owner: string; resumeId: string; version: number; draft: Draft;
+export default function ShareDialog({ owner, resumeId, version, draft, disabled }: {
+  owner: string; resumeId: string; version: number; draft: Draft; disabled?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [active, setActive] = useState<Active[]>([]);
@@ -76,7 +76,7 @@ export default function ShareDialog({ owner, resumeId, version, draft }: {
   }
 
   return <>
-    <Button variant="secondary" onClick={open}>Share</Button>
+    <Button variant="secondary" disabled={disabled} onClick={open}>Share</Button>
     <dialog ref={dialog} aria-label="Share résumé" onCancel={event => { if (busy) event.preventDefault(); }}
       onClose={() => { setToken(""); setReview(false); }}
       className="m-auto max-h-[90dvh] w-[min(95vw,48rem)] rounded-xl bg-surface p-4 text-ink backdrop:bg-black/40 sm:p-6">
