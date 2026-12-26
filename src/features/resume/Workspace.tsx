@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/Action";
+import { Redo2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useResumeDraft } from "./useResumeDraft";
 import { useEffect, useRef, useState } from "react";
@@ -28,6 +29,8 @@ type Props = { owner?: string; initial: Draft | SavedResume; preview?: boolean; 
 export default function Workspace({ owner, initial, preview = false, aiEnabled = false }: Props) {
   const { draft, record, dirty, saving, message, change, save, conflict, discard, canUndo, canRedo, undo, redo } = useResumeDraft(initial, preview ? undefined : owner);
   const [showPaper, setShowPaper] = useState(preview);
+  const [panel, setPanel] = useState("Content");
+  const ready = Boolean(record && !dirty && !saving && !conflict);
   const positions = useRef([0, 0]);
 
   function switchPanel(next: boolean) {
@@ -59,60 +62,80 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <div className={`mb-4 border-b border-line bg-surface py-2 ${preview ? "" : "sticky top-0 z-10"}`}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-
-        <Link href="/dashboard" className="text-link text-sm" onNavigate={event => {
-          if (dirty && !window.confirm("Leave without saving your changes?")) event.preventDefault();
-        }}>My résumés</Link>
-        {preview ? <h1 title={draft.title} className="mr-auto min-w-0 truncate text-xl font-semibold">{draft.title}</h1> : (
-          <input aria-label="Résumé title" value={draft.title} maxLength={120}
-            className="min-w-0 flex-1 border-b border-line py-2 text-base font-semibold"
-            onChange={event => change({ title: event.target.value })} />
-        )}
-        {!preview && <Button disabled={saving || conflict} onClick={save}>Save</Button>}
+      <div className="sticky top-0 z-10 border-b border-line bg-surface py-2 lg:flex lg:items-center lg:gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <Link href="/dashboard" className="text-link shrink-0 text-sm" onNavigate={event => {
+            if (dirty && !window.confirm("Leave without saving your changes?")) event.preventDefault();
+          }}>My résumés</Link>
+          {preview ? <h1 title={draft.title} className="min-w-0 flex-1 truncate text-xl font-semibold">{draft.title}</h1> : <>
+            <input aria-label="Résumé title" value={draft.title} maxLength={120}
+              className="min-w-0 flex-1 border-b border-line py-2 text-base font-semibold"
+              onChange={event => change({ title: event.target.value })} />
+            <Button variant="secondary" disabled={saving || conflict} onClick={save}>Save</Button>
+          </>}
+        </div>
+        <div className="mt-1 flex items-center justify-between gap-1 lg:mt-0 lg:gap-4">
+          {!preview && (
+            <div role="group" aria-label="Workspace view" className="mr-auto flex rounded-lg bg-canvas lg:hidden">
+              <Button variant="quiet" aria-pressed={!showPaper} className="aria-pressed:bg-brand-soft aria-pressed:text-brand" onClick={() => switchPanel(false)}>Edit</Button>
+              <Button variant="quiet" aria-pressed={showPaper} className="aria-pressed:bg-brand-soft aria-pressed:text-brand" onClick={() => switchPanel(true)}>Preview</Button>
+            </div>
+          )}
+          {preview && record && <Link className="text-link mr-auto" href={`/resumes/${record.id}/edit`}>Edit</Link>}
+          <Downloads owner={owner} record={ready ? record : null} title={draft.title} print={print} />
+        </div>
       </div>
-      <div className="flex flex-wrap items-center gap-x-1 text-sm sm:gap-x-3">
-        {!preview && <>
-          <div role="group" aria-label="Workspace view" className="flex lg:hidden">
-            <Button variant="quiet" aria-pressed={!showPaper} className="aria-pressed:bg-brand-soft" onClick={() => switchPanel(false)}>Edit</Button>
-            <Button variant="quiet" aria-pressed={showPaper} className="aria-pressed:bg-brand-soft" onClick={() => switchPanel(true)}>Preview</Button>
-          </div>
-          <Button variant="quiet" title="Undo this session’s last edit" disabled={!canUndo} onClick={undo}>Undo</Button>
-          <Button variant="quiet" title="Redo this session’s last edit" disabled={!canRedo} onClick={redo}>Redo</Button>
-        </>}
-        <p role="status" className="min-h-5 flex-1 basis-full text-sm text-muted sm:basis-auto">{message}</p>
-        {conflict && <button className="text-link" onClick={discard}>Discard local changes and reload</button>}
-      </div>
-      </div>
-      <div className="mb-4 flex flex-wrap items-center gap-4 text-sm">
-        {record && owner && !dirty && !saving && (
-          <RevisionHistory id={record.id} version={record.version} owner={owner} />
-        )}
-        {record && !dirty && (
-          <Link href={`/resumes/${record.id}/${preview ? "edit" : "preview"}`}>
-            {preview ? "Edit" : "Preview saved version"}
-          </Link>
-        )}
-        {record && owner && !dirty && !saving && <ShareDialog owner={owner} resumeId={record.id} version={record.version} draft={draft} />}
-        <Button variant="secondary" onClick={() => print()}>Print</Button>
-        {record && owner && !saving && !dirty && <Downloads owner={owner} id={record.id} version={record.version} title={draft.title} />}
+      <div className="my-2 flex flex-wrap items-center justify-between gap-1">
+        {!preview && <div className="flex min-w-0 flex-1 basis-60 flex-wrap items-center gap-1">
+          <Button variant="quiet" aria-label="Undo" title="Undo" disabled={!canUndo} onClick={undo}><Undo2 size={18}/></Button>
+          <Button variant="quiet" aria-label="Redo" title="Redo" disabled={!canRedo} onClick={redo}><Redo2 size={18}/></Button>
+          <p role="status" className="min-w-0 flex-1 px-2 text-sm text-muted [overflow-wrap:anywhere]">
+            {message || (record ? "Saved" : "Save to enable export")}
+          </p>
+          {conflict && <button className="text-link text-sm" onClick={discard}>Discard local changes and reload</button>}
+        </div>}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          {record && owner ? <>
+            <RevisionHistory id={record.id} version={record.version} owner={owner} disabled={!ready} />
+            <ShareDialog owner={owner} resumeId={record.id} version={record.version} draft={draft} disabled={!ready} />
+          </> : <>
+            <button disabled className="min-h-11 text-muted">Version history</button>
+            <Button disabled variant="secondary">Share</Button>
+          </>}
+          {!preview && (ready && record ?
+            <Link className="text-link" href={`/resumes/${record.id}/preview`}>Preview saved version</Link> :
+            <span className="font-medium text-muted">Preview saved version</span>)}
+        </div>
       </div>
       <div className={preview ? "mx-auto max-w-4xl" : "grid gap-6 lg:grid-cols-2"}>
         {!preview && (
           <fieldset className={`min-w-0 rounded-xl border border-line p-4 ${showPaper ? "hidden lg:block" : ""}`}>
-            <label className="mb-5 flex items-center gap-3 text-sm font-medium">Template
-              <select className="rounded border p-2" value={draft.templateId}
-                onChange={event => change({ templateId: resolveTemplate(event.target.value) })}>
-                {templateIds.map(id => <option key={id} value={id}>{catalog[id].name}</option>)}
-              </select>
-            </label>
-            <DesignControls value={draft.content.design} onChange={design => change({ content: { ...draft.content, design } })} />
-            <JobReview draft={draft} owner={record && !dirty && !saving && !conflict ? owner : undefined} />
-            <ResumeEditor template={draft.templateId} aiEnabled={aiEnabled} data={draft.content} onChange={content => change({ content })} />
+            <div role="group" aria-label="Editor tools" className="mb-5 grid grid-cols-3 rounded-lg bg-canvas p-1">
+              {["Content", "Design", "Job review"].map(name => (
+                <button key={name} type="button" aria-pressed={panel === name} onClick={() => setPanel(name)}
+                  className="min-h-11 rounded-md text-sm font-semibold text-muted hover:text-ink aria-pressed:bg-surface aria-pressed:text-brand aria-pressed:shadow-sm">
+                  {name}
+                </button>
+              ))}
+            </div>
+            <div hidden={panel !== "Design"}>
+              <label className="mb-5 flex items-center gap-3 text-sm font-medium">Template
+                <select className="rounded border p-2" value={draft.templateId}
+                  onChange={event => change({ templateId: resolveTemplate(event.target.value) })}>
+                  {templateIds.map(id => <option key={id} value={id}>{catalog[id].name}</option>)}
+                </select>
+              </label>
+              <DesignControls value={draft.content.design} onChange={design => change({ content: { ...draft.content, design } })} />
+            </div>
+            <div hidden={panel !== "Job review"}>
+              <JobReview draft={draft} owner={ready ? owner : undefined} onJump={() => setPanel("Content")} />
+            </div>
+            <div hidden={panel !== "Content"}>
+              <ResumeEditor template={draft.templateId} aiEnabled={aiEnabled} data={draft.content} onChange={content => change({ content })} />
+            </div>
           </fieldset>
         )}
-        <div className={`min-w-0 self-start rounded-xl bg-canvas p-2 lg:sticky lg:top-32  ${showPaper ? "" : "hidden lg:block"}`}>
+        <div className={`min-w-0 self-start rounded-xl bg-canvas p-2 lg:sticky lg:top-24 ${showPaper ? "" : "hidden lg:block"}`}>
           <PaperPreview design={draft.content.design}>
             <div ref={contentRef} className="@container [overflow-wrap:anywhere]">
               <ResumeViewer template={draft.templateId} data={draft.content} />

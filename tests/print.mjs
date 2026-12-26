@@ -73,6 +73,7 @@ test("print each template from edit and preview", { timeout: 240000 }, async t =
           await page.getByRole("button", { name: "Zoom in" }).click();
           await page.getByRole("button", { name: "Fit" }).click();
         }
+        await page.getByRole("button", { name: "Export", exact: true }).click();
         await page.getByRole("button", { name: "Print", exact: true }).click();
         await page.waitForFunction(() => Boolean(window.printSample), null, { timeout: 5000 });
         await output.setContent(await page.evaluate(() => window.printSample));

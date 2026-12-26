@@ -30,6 +30,14 @@ export default function Tracker({ initial, resumes, owner }: { initial: Entry[];
     return () => window.clearInterval(timer);
   }, []);
   const [rows, setRows] = useState(initial);
+  useEffect(() => {
+    // A streamed list can arrive after the browser's first fragment scroll.
+    const target = initial.find(row => location.hash === "#application-" + row.id);
+    if (!target) return;
+    const item = document.getElementById("application-" + target.id);
+    item?.focus({ preventScroll: true });
+    item?.scrollIntoView({ block: "center" });
+  }, [initial]);
   const [filter, setFilter] = useState("All");
   const [editing, setEditing] = useState<Entry | "new" | null>(null);
   const [busy, setBusy] = useState(false);
@@ -114,7 +122,7 @@ export default function Tracker({ initial, resumes, owner }: { initial: Entry[];
         </select>
       </label>
       {!visible.length && <p className="py-10 text-muted">{rows.length ? "No applications with this status." : "Add your first application to track where you sent each résumé."}</p>}
-      <ul className="mt-4 divide-y divide-line">{visible.map(row => <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+      <ul className="mt-4 divide-y divide-line">{visible.map(row => <li key={row.id} id={"application-" + row.id} tabIndex={-1} className="scroll-mt-24 target:bg-brand-soft flex flex-wrap items-center justify-between gap-3 py-4">
         <div className="min-w-0 break-words">
           <h2 className="text-lg font-semibold">{row.role}</h2>
           <p>{row.company} · {row.status}</p>

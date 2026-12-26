@@ -1,14 +1,21 @@
 import { useMemo, useState } from "react";
+import { focusSection } from "../sections";
 import RoleCopy from "./RoleCopy";
 import type { Draft } from "../schema";
 import { compare } from "./compare";
 
-export default function JobReview({ draft, owner }: { draft: Draft; owner?: string }) {
+export default function JobReview({ draft, owner, onJump }: { draft: Draft; owner?: string; onJump: () => void }) {
   const data = draft.content;
   const [description, setDescription] = useState("");
   const { matched, missing, tips } = useMemo(() => compare(data, description), [data, description]);
-  return <details className="mb-5 rounded-lg border border-line p-3 text-sm">
-    <summary className="cursor-pointer font-semibold">Compare with a job description</summary>
+  return <section onClick={event => {
+    const target = event.target;
+    if (!(target instanceof HTMLAnchorElement) || !target.hash.startsWith("#section-")) return;
+    event.preventDefault();
+    onJump();
+    requestAnimationFrame(() => focusSection(target.hash.slice(9)));
+  }} className="mb-5 rounded-lg border border-line p-3 text-sm">
+    <h2 className="font-semibold">Compare with a job description</h2>
     <p className="my-2 text-muted">This comparison runs in your browser. The posting is cleared when you leave.</p>
     <textarea aria-label="Job posting" className="field-control" rows={5} maxLength={20000}
       placeholder="Paste the responsibilities and requirements" value={description} onChange={e => setDescription(e.target.value)} />
@@ -30,5 +37,5 @@ export default function JobReview({ draft, owner }: { draft: Draft; owner?: stri
     </li>)}</ul>
     {owner ? <RoleCopy draft={draft} owner={owner} terms={matched.slice(0, 8).map(t => t.term)} />
       : <p className="mt-3 text-muted">Save your résumé to create a role-specific copy.</p>}
-  </details>;
+  </section>;
 }

@@ -5,8 +5,8 @@ const labels = { font: "Font", size: "Body size", accent: "Heading color", margi
 export default function DesignControls({ value = defaults, onChange }: {
   value?: Design; onChange: (next?: Design) => void;
 }) {
-  return <details className="mb-5 rounded-lg border border-line p-3">
-    <summary className="cursor-pointer text-sm font-semibold">Design and page layout</summary>
+  return <section className="mb-5 rounded-lg border border-line p-3">
+    <h2 className="font-semibold">Design and page layout</h2>
     <div className="mt-3 grid gap-3 sm:grid-cols-2">
       {(Object.keys(labels) as (keyof Design)[]).map(key =>
         <label key={key} className="grid gap-1 text-sm">{labels[key]}
@@ -17,5 +17,5 @@ export default function DesignControls({ value = defaults, onChange }: {
         </label>)}
     </div>
     <button type="button" className="text-link mt-3 min-h-10 text-sm" onClick={() => onChange()}>Reset design</button>
-  </details>;
+  </section>;
 }

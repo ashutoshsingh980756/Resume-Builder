@@ -43,7 +43,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
       await menu.click();
       await page.getByRole("link", { name: "Contact", exact: true }).click();
       await page.getByText("How do I download a PDF?").click();
-      await page.getByText(/Choose Print in the editor/).waitFor();
+      await page.getByText(/Choose Export in the editor/).waitFor();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.goto("/missing-public-page");
       await page.getByRole("heading", { name: "We couldn’t find that page" }).waitFor();
@@ -96,11 +96,11 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   assert.equal(await summary.inputValue(), "");
   await page.getByText("Use suggestion", { exact: true }).click();
   await page.locator("#resume-summary").filter({ hasText: "Synthetic summary" }).waitFor();
-  await page.getByText("Compare with a job description").click();
+  await page.getByRole("button", { name: "Job review", exact: true }).click();
   await page.getByLabel("Job posting").fill("Synthetic SQL sql");
   await page.getByText("SQL (2)", { exact: true }).waitFor();
   assert.equal(await summary.inputValue(), "Synthetic summary");
-  await page.getByText("Compare with a job description").click();
+  await page.getByRole("button", { name: "Content", exact: true }).click();
   // Simulate a successful insert whose response never reached the editor.
   await page.route("**/api/resumes", async route => {
     await route.fetch();
@@ -116,6 +116,11 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   assert.equal(await summary.inputValue(), "Synthetic summary");
   assert.equal(await page.locator("select").first().inputValue(), "modern");
   await page.route("**/api/export", route => route.abort(), { times: 1 });
+  const exportButton = page.getByRole("button", { name: "Export", exact: true });
+  await exportButton.click();
+  await page.keyboard.press("Escape");
+  assert.ok(await exportButton.evaluate(node => node === document.activeElement));
+  await exportButton.click();
   await page.getByText("Download PDF", { exact: true }).click();
   await page.getByText(/Download failed/).waitFor();
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByText("Download DOCX").click()]);
@@ -146,7 +151,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await guest.close();
   await sharing.getByRole("button", { name: "Close" }).click();
   const original = page.url();
-  await page.getByText("Compare with a job description").click();
+  await page.getByRole("button", { name: "Job review", exact: true }).click();
   const copy = page.getByRole("button", { name: "Create role-specific copy" });
   await copy.click();
   await page.getByRole("dialog").getByText("Cancel").click();
@@ -177,7 +182,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.getByRole("button", { name: "Add Projects" }).click();
   await page.getByLabel("Projects", { exact: true }).fill("Open Ledger");
   await page.getByRole("button", { name: "Move Projects up" }).press("Enter");
-  await page.getByText("Design and page layout", { exact: true }).click();
+  await page.getByRole("button", { name: "Design", exact: true }).click();
   await page.getByLabel("Heading color").selectOption("Forest");
   await page.getByLabel("A4 margins").selectOption("Wide");
   for (const id of ["developer", "graduate", "compact", "minimal", "executive", "modern", "developer"]) {
@@ -186,21 +191,39 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
     assert.equal(await summary.inputValue(), "Synthetic summary");
   }
   await page.getByText(/Could not confirm save/).waitFor();
+  assert.ok(await exportButton.isDisabled());
   await page.context().setOffline(false);
   await page.getByText("Saved", { exact: true }).waitFor();
   await page.reload();
   assert.equal(await title.inputValue(), "Offline draft");
+  await page.getByRole("button", { name: "Design", exact: true }).click();
   assert.equal(await layout.inputValue(), "developer");
+  await page.getByRole("button", { name: "Content", exact: true }).click();
   await page.locator(".resume-sheet").getByText("Open Ledger").waitFor();
   await page.getByText("Extra sections and display order").click();
   assert.equal(await page.getByLabel("Projects", { exact: true }).inputValue(), "Open Ledger");
   await page.getByText("Extra sections and display order").click();
   assert.equal(await page.locator(".resume-sheet").first().getAttribute("data-accent"), "Forest");
-  await page.getByText("Design and page layout", { exact: true }).click();
+  await page.getByRole("button", { name: "Design", exact: true }).click();
   assert.equal(await page.getByLabel("A4 margins").inputValue(), "Wide");
   await page.getByRole("button", { name: "Reset design" }).click();
   await page.getByText("Saved", { exact: true }).waitFor();
-  await page.setViewportSize({ width: 375, height: 812 });
+  await page.getByRole("button", { name: "Job review" }).click();
+  await page.getByLabel("Job posting").fill("Ledger");
+  await page.getByRole("link", { name: "Projects" }).press("Enter");
+  await page.locator("#section-Projects:focus").waitFor();
+  await page.setViewportSize({ width: 320, height: 812 });
+  const outline = page.getByLabel("Jump to section");
+  const order = await outline.locator("option").allTextContents();
+  assert.ok(order.indexOf("Projects") > 0 && order.indexOf("Projects") < order.indexOf("Skills"));
+  await outline.selectOption("Projects");
+  await page.locator("#section-Projects:focus").waitFor();
+  const scroll = await page.evaluate(() => scrollY);
+  await page.getByRole("button", { name: "Preview", exact: true }).click();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.ok(Math.abs(await page.evaluate(() => scrollY) - scroll) < 3);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await title.fill("Browser draft");
   await page.getByRole("button", { name: "Undo" }).click();
   assert.equal(await title.inputValue(), "Offline draft");
@@ -216,13 +239,25 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   const stale = await page.context().newPage();
   await stale.goto(page.url());
   await stale.getByLabel("Full Name").waitFor();
+  const pending = Promise.withResolvers();
+  await page.route("**/api/resumes/*", route => {
+    if (route.request().method() === "PUT") pending.resolve(route);
+    else return route.continue();
+  });
   await summary.fill("Updated summary");
   await save.click();
+  const saving = await pending.promise;
+  assert.ok(await exportButton.isVisible() && await exportButton.isDisabled());
+  assert.ok(await page.getByRole("button", { name: "Share", exact: true }).isDisabled());
+  await saving.continue();
+  await page.unroute("**/api/resumes/*");
   await page.getByText("Saved", { exact: true }).waitFor();
+  assert.ok(await exportButton.isEnabled());
   await stale.getByLabel("Résumé title").fill("Unpublished title");
   await stale.getByRole("button", { name: "Save", exact: true }).click();
   await stale.getByText(/newer version exists/).waitFor();
   assert.equal(await stale.getByLabel("Résumé title").inputValue(), "Unpublished title");
+  assert.ok(await stale.getByRole("button", { name: "Export" }).isDisabled());
   await stale.close();
   await page.getByText("Preview saved version").click();
   await page.waitForURL("**/preview");
@@ -252,6 +287,13 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.locator(".resume-sheet").getByText(/Designer position/).waitFor();
   await page.getByText("Save application").click();
   await page.getByText(/Upcoming/).waitFor();
+  await page.goto("/dashboard");
+  const reminder = page.getByRole("link", { name: /Designer · Example Studio/ });
+  await reminder.waitFor();
+  await other.goto("/dashboard");
+  assert.equal(await other.getByText(/Example Studio/).count(), 0);
+  await reminder.click();
+  await page.locator("li:target").filter({ hasText: "Example Studio" }).waitFor();
   await page.reload();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   assert.equal(await page.getByLabel("Private notes").inputValue(), "Call the recruiter");
