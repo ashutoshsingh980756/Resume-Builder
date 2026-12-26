@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { DatePickerProvider } from "@/components/providers/DatePickerProvider";
 import type { Resume } from "@/features/resume/schema";
 import { focusSection, sectionOrder, titles } from "../sections";
@@ -20,6 +21,9 @@ type Props = {
 };
 
 export default function ResumeEditor({ data, template = "classic", aiEnabled, onChange }: Props) {
+  useEffect(() => {
+    if (location.hash.startsWith("#section-")) focusSection(location.hash.slice(9));
+  }, []);
   const outline = sectionOrder(data.order ?? templateRegistry[template].order)
     .filter(id => data[id] !== undefined).map(id => titles[id]);
   const sections = ["Personal", ...outline, "Extra"];

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
@@ -421,4 +422,76 @@ test("two-account release rehearsal and signed-in script policy", { timeout: 900
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL });
   t.after(() => browser.close());
   await checkRelease(browser, origin, accounts);
+});
+
+test("PDF checks, stale revisions, undo and writing targets", { timeout: 90000 }, async t => {
+  await startServer(t, origin);
+  const helpers = (await createFixture().$context).test;
+  const user = await helpers.saveUser(helpers.createUser({ email: randomUUID() + "@example.com", emailVerified: true }));
+  t.after(() => helpers.deleteUser(user.id));
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL });
+  t.after(() => browser.close());
+  const context = await browser.newContext({ baseURL: origin });
+  const { cookies } = await helpers.login({ userId: user.id });
+  await context.addCookies(cookies.map(({ name, value }) => ({ name, value, url: origin })));
+  const page = await context.newPage();
+  page.setDefaultTimeout(12000);
+  const job = { jobTitle: "Engineer", role: "", company: "Test", startDate: "", endDate: "", description: "Worked on the release." };
+  const content = { name: "Taylor", phone: "", email: "taylor@example.com", address: "", summary: "Engineer",
+    skills: ["SQL"], experience: [job, { ...job, description: "Planned testing. Worked on the release." }], education: [] };
+  const { id } = await prisma.resume.create({ data: { userId: user.id, title: "Review", templateId: "modern", content } });
+  await page.setContent("<p>Taylor</p><h2>Skills</h2><h2>Summary</h2><div style='break-before:page;height:1px'></div>");
+  const sample = await page.pdf();
+  await page.setContent("<canvas></canvas>");
+  await page.evaluate(() => document.querySelector("canvas").getContext("2d").fillRect(0, 0, 120, 80));
+  const scan = await page.pdf();
+  await page.goto("/resumes/" + id + "/edit");
+  await page.getByLabel("Full Name").waitFor();
+  const button = name => page.getByRole("button", { name, exact: true });
+  await button("Job review").click();
+  await page.getByLabel("Job posting").fill("SQL Python");
+  await button("Review Experience 2").press("Enter");
+  const field = page.getByLabel("Job description", { exact: true }).nth(1);
+  await page.locator("textarea:focus").waitFor();
+  assert.equal(await field.evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd)), "Worked on the release");
+  await button("Job review").click();
+  assert.equal(await page.getByLabel("Job posting").inputValue(), "SQL Python");
+  await page.locator("li").filter({ hasText: "appears earlier" }).getByText("Dismiss").click();
+  assert.equal(await button("Review Experience 2").count(), 0);
+  assert.equal(await field.inputValue(), content.experience[1].description);
+
+  const dialog = page.getByRole("dialog", { name: "Export résumé" });
+  async function check(body) {
+    await page.route("**/api/export", route => route.fulfill({ body, contentType: "application/pdf",
+      headers: { "Content-Disposition": "attachment; filename=test.pdf" } }), { times: 1 });
+    await button("Export").click();
+    await button("Check PDF").click();
+  }
+  await check(scan);
+  await dialog.getByText(/Image-only content/).waitFor();
+  await button("Close").click();
+  await check("broken file");
+  await dialog.getByText(/Inspection failed/).waitFor();
+  const [download] = await Promise.all([page.waitForEvent("download"), button("Download PDF").click()]);
+  assert.equal(await readFile(await download.path(), "utf8"), "broken file");
+  await check(sample);
+  await dialog.getByText(/looks blank/).waitFor();
+  await dialog.getByText(/before Summary/).waitFor();
+  await dialog.getByText(/find your email/).waitFor();
+  for (let i = 3; i > 0; i--) {
+    assert.equal(await dialog.getByText("Dismiss").count(), i);
+    await dialog.getByText("Dismiss").first().click();
+  }
+  await button("Try tight spacing").click();
+  assert.equal(await page.getByLabel("Section spacing").inputValue(), "Tight");
+  assert.ok(await button("Export").isDisabled());
+  await button("Undo").click();
+  assert.equal(await page.getByLabel("Section spacing").inputValue(), "Default");
+  await page.getByText("Saved", { exact: true }).waitFor();
+  await check(sample);
+  await dialog.locator("canvas").waitFor();
+  await prisma.resume.update({ where: { id }, data: { version: { increment: 1 } } });
+  await button("Download PDF").click();
+  await dialog.getByText(/Reload the latest/).waitFor();
+  assert.equal(await dialog.locator("canvas").count(), 0);
 });

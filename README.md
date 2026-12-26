@@ -101,6 +101,8 @@ To add a template, define its ID and metadata in `features/resume/catalog.ts`, r
 - `POST /api/ai/description` sends the selected text and relevant skills or job details to Gemini 3.1 Flash Lite with minimal thinking when the user activates writing assistance. The response is applied once generation succeeds. The server permits 20 generation attempts per account per UTC clock hour across all instances. A provider failure consumes an attempt. Limits are 16 KiB per request, 4,000 characters of existing text, 60 skills and 512 output tokens. Server timeout is 18 seconds.
 - Write JSON using `Content-Type: application/json`. Anonymous calls return 401, disallowed origins 403, malformed fields 400, oversized requests 413, unsupported content types 415 and exhausted quotas 429. Missing configuration or provider overload returns 503. Provider failures return 502 and timeouts return 504.
 - Import accepts text PDFs or plain text and creates a new résumé only after review. Print uses the browser's print dialog, including Save as PDF where available.
+- **Export → Check PDF** requests the saved revision once. PDF.js reads a copy in the browser. Download rechecks ownership and version before using the original bytes, even if inspection failed. Closing the dialog or editing the draft clears the review. A final page after page one with fewer than 150 non-whitespace characters triggers an optional spacing suggestion. The editor's Undo restores the previous design.
+- **Job review** uses local wording checks. Select a highlighted passage to review it in the editor. The checks compare exact terms and repeated phrases. They cannot establish qualifications or predict how a hiring system will parse the PDF.
 
 ## Operations and checks
 
@@ -132,6 +134,8 @@ users, signs in with passwords, intercepts AI requests and deletes the accounts
 afterwards. CI runs in headless Chromium with no saved cookies, traces or videos.
 
 For print regression checks run `npm run test:print` under the same conditions.
+It checks one-page and multipage exports across all eight templates at 320 px and
+compares downloaded bytes with the response used for inspection.
 It captures the print frame at the browser print call, then renders its HTML and CSS
 as A4 in Chromium. Inspect the synthetic PDFs under print-samples/ for clipping,
 page breaks and margins. This does not exercise native printer drivers.

@@ -11,6 +11,8 @@ import { catalog, templateIds, resolveTemplate } from "./catalog";
 import type { Draft, SavedResume } from "./schema";
 
 import ShareDialog from "../sharing/ShareDialog";
+import { defaults } from "./design";
+import { focusSection } from "./sections";
 import Downloads from "./components/Downloads";
 import RevisionHistory from "./components/RevisionHistory";
 import JobReview from "./guidance/JobReview";
@@ -82,7 +84,19 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
             </div>
           )}
           {preview && record && <Link className="text-link mr-auto" href={`/resumes/${record.id}/edit`}>Edit</Link>}
-          <Downloads owner={owner} record={ready ? record : null} title={draft.title} print={print} />
+          <Downloads key={ready ? [owner, record?.id, record?.version].join("/") : "pending"}
+            owner={owner} record={ready ? record : null} draft={draft} print={print}
+            jump={section => {
+              if (preview && record) return location.assign("/resumes/" + record.id + "/edit#section-" + section);
+              switchPanel(false);
+              setPanel("Content");
+              requestAnimationFrame(() => focusSection(section));
+            }}
+            tighten={preview || draft.content.design?.spacing === "Tight" ? undefined : () => {
+              switchPanel(false);
+              setPanel("Design");
+              change({ content: { ...draft.content, design: { ...defaults, ...draft.content.design, spacing: "Tight" } } });
+            }} />
         </div>
       </div>
       <div className="my-2 flex flex-wrap items-center justify-between gap-1">

@@ -1,3 +1,4 @@
+import { pdfClient } from "./pdfClient";
 import { maxText } from "./parseResume";
 
 const limit = 2_000_000;
@@ -17,8 +18,7 @@ export async function extractText(file: File) {
       String.fromCharCode(...bytes.subarray(0, 5)) !== "%PDF-") {
     throw new Error("Choose a text-based PDF or a UTF-8 .txt file.");
   }
-  const pdf = await import("pdfjs-dist");
-  pdf.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
+  const pdf = await pdfClient();
   const task = pdf.getDocument({ data: bytes, stopAtErrors: true, disableFontFace: true });
   const timer = setTimeout(() => { void task.destroy(); }, 20000);
   try {
