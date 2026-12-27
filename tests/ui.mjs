@@ -86,6 +86,11 @@ test("keyboard flow, reflow and synthetic screen samples", { timeout: 120000 }, 
   }));
   await prisma.resume.createMany({ data: rows });
   await check("library", "/dashboard", "Design application 1");
+  const workspace = page.getByRole("navigation", { name: "Workspace" });
+  assert.equal(await workspace.getByRole("link").count(), 4);
+  assert.equal(await workspace.locator('[aria-current="page"]').innerText(), "Overview");
+  assert.equal(await page.locator("main").count(), 1);
+  assert.equal(await page.locator('link[rel="icon"]').first().getAttribute("href"), "/folded-r.svg");
   const search = page.getByRole("searchbox", { name: "Search résumés" });
   const items = page.getByRole("list", { name: "Saved résumés" }).getByRole("listitem");
   await search.fill("  DESIGN APPLICATION 1 ");
@@ -104,6 +109,7 @@ test("keyboard flow, reflow and synthetic screen samples", { timeout: 120000 }, 
   await check("import", "/upload", "Import a résumé");
   const { id } = await prisma.resume.findFirstOrThrow({ where: { userId: user.id, title: rows[2].title } });
   await check("editor", "/resumes/" + id + "/edit", "Full Name");
+  assert.equal(await workspace.count(), 0);
   await page.getByRole("button", { name: "Version history" }).click();
   await page.getByText("No previous versions yet.").waitFor();
   await page.keyboard.press("Escape");

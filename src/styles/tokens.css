@@ -1,12 +1,14 @@
 @theme {
-  --color-brand: #2563eb;
-  --color-brand-hover: #1d4ed8;
-  --color-brand-soft: #eff6ff;
-  --color-ink: #172033;
-  --color-muted: #526176;
-  --color-canvas: #f8fafc;
+  --color-brand: #0866c6;
+  --color-brand-hover: #064eac;
+  --color-brand-soft: #e9f2ff;
+  --color-ink: #102844;
+  --color-muted: #506379;
+  --color-canvas: #f6f9fb;
   --color-surface: #fff;
-  --color-line: #e2e8f0;
+  --color-line: #dae3ee;
+  --color-teal: #006e65;
+  --color-mint: #e2f6ef;
   --color-control: #8795a9;
   --color-danger: #b91c1c;
   --color-success: #15803d;
