@@ -26,6 +26,7 @@ export function useResumeDraft(initial: Draft | SavedResume, owner?: string) {
   const [record, setRecord] = useState("id" in initial ? { id: initial.id, version: initial.version } : null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [issuePath, setIssuePath] = useState<PropertyKey[]>();
   const [dirty, setDirty] = useState(false);
   const [conflict, setConflict] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -83,6 +84,7 @@ export function useResumeDraft(initial: Draft | SavedResume, owner?: string) {
     latest.current = snapshot;
     setDraft(latest.current);
     setDirty(true);
+    setIssuePath(undefined);
     setPaused(false);
     setRetry(0);
     if (!conflict) setMessage("Unsaved changes");
@@ -94,6 +96,7 @@ export function useResumeDraft(initial: Draft | SavedResume, owner?: string) {
     const result = draftSchema.safeParse(snapshot);
     if (!result.success) {
       const issue = result.error.issues[0];
+      setIssuePath(issue.path);
       setMessage(`${issue.path.join(".")} — ${issue.message}`);
       setPaused(true);
       return;
@@ -165,7 +168,7 @@ export function useResumeDraft(initial: Draft | SavedResume, owner?: string) {
   }
 
   return {
-    draft, record, dirty, saving, message, change, save, conflict, discard,
+    draft, record, dirty, saving, message, issuePath, change, save, conflict, discard,
     canUndo: undoStack.current.length > 0, canRedo: redoStack.current.length > 0,
     undo: () => step(undoStack.current, redoStack.current),
     redo: () => step(redoStack.current, undoStack.current),

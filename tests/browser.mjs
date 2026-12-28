@@ -223,7 +223,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.locator("#section-Projects:focus").waitFor();
   const scroll = await page.evaluate(() => scrollY);
   await page.getByRole("button", { name: "Preview", exact: true }).click();
-  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await page.getByRole("button", { name: "Content", exact: true }).click();
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   assert.ok(Math.abs(await page.evaluate(() => scrollY) - scroll) < 3);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -233,7 +233,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.getByRole("button", { name: "Redo" }).click();
   await page.getByRole("button", { name: "Preview", exact: true }).click();
   await page.getByText("Synthetic summary", { exact: true }).last().waitFor();
-  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await page.getByRole("button", { name: "Content", exact: true }).click();
   assert.equal(await title.inputValue(), "Browser draft");
   await page.keyboard.press("Control+s");
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -524,6 +524,13 @@ test("guest design choice survives password login, save and reload", { timeout: 
   await page.waitForURL(url => url.pathname === "/resumes/new");
   assert.equal(await page.getByLabel("Full Name").inputValue(), user.name);
   assert.equal(await page.getByLabel("Summary", { exact: true }).inputValue(), "");
+  const email = page.getByLabel("Email", { exact: true });
+  await email.fill("invalid");
+  await page.locator("#section-Personal summary").click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("button", { name: "Fix field" }).click();
+  await page.locator("#section-Personal input[type=email]:focus").waitFor();
+  await email.fill(user.email);
   await page.getByLabel("Résumé title").fill("Saved color");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await page.waitForURL("**/resumes/*/edit");
