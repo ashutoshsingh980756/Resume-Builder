@@ -84,6 +84,18 @@ test("production routes isolate private drafts and enforce quotas", { timeout: 4
   const submission = { id, version };
   assert.equal((await request(tracker)).status, 401);
   assert.equal((await request(tracker, other, "POST", { ...job, submission })).status, 409);
+  const savedJob = { ...job, status: "Saved" };
+  assert.equal((await request(tracker, owner, "POST", { ...savedJob, submission })).status, 400);
+  const saved = await request(tracker, owner, "POST", savedJob);
+  assert.equal(saved.status, 201);
+  const savedId = (await saved.json()).id;
+  const applying = { ...job, id: savedId, version: 1, submission };
+  assert.equal((await request(tracker, other, "PUT", applying)).status, 409);
+  assert.equal((await request(tracker, owner, "PUT", { ...applying, submission: { id, version: 999 } })).status, 409);
+  assert.equal((await request(tracker, owner, "PUT", applying)).status, 204);
+  assert.equal((await request(tracker, owner, "PUT", { ...applying, version: 2 })).status, 409);
+  assert.equal((await request(tracker, owner, "PUT", { ...savedJob, id: savedId, version: 2 })).status, 409);
+  assert.equal((await request(tracker, owner, "DELETE", { id: savedId, version: 2 })).status, 204);
   const added = await request(tracker, owner, "POST", { ...job, submission });
   assert.equal(added.status, 201);
   const app = { id: (await added.json()).id, version: 1 };
