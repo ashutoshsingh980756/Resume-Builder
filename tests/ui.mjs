@@ -23,7 +23,7 @@ test("keyboard flow, reflow and synthetic screen samples", { timeout: 120000 }, 
     assert.equal(response.status(), 200, name);
     await page.getByText(ready, { exact: true }).first().waitFor();
     await page.evaluate(() => document.fonts.ready);
-    for (const width of [320, 375, 768, 1024, 1440]) {
+    for (const width of [320, 375, 640, 768, 1023, 1024, 1025, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -40,7 +40,22 @@ test("keyboard flow, reflow and synthetic screen samples", { timeout: 120000 }, 
     }
   }
 
+  const privateRequests = [];
+  const onRequest = request => {
+    const path = new URL(request.url()).pathname;
+    if (/^\/api\/(ai|resumes|applications|publications|export)(\/|$)/.test(path)) privateRequests.push(path);
+  };
+  page.on("request", onRequest);
   await check("home", "/", "Live preview");
+  await page.getByRole("button", { name: /Job matching/ }).click();
+  await page.getByText("Sample · Job matching").waitFor();
+  await page.getByRole("button", { name: /AI writing/ }).click();
+  await page.getByText("Sample · AI writing").waitFor();
+  page.off("request", onRequest);
+  assert.deepEqual(privateRequests, []);
+  // Start keyboard navigation on a fresh document.
+  await page.reload();
+  await page.getByRole("link", { name: "Skip to content" }).waitFor({ state: "attached" });
   const ratios = await page.evaluate(() => {
     const theme = getComputedStyle(document.documentElement);
     function luminance(token) {
@@ -52,7 +67,7 @@ test("keyboard flow, reflow and synthetic screen samples", { timeout: 120000 }, 
         return sum + linear * [0.2126, 0.7152, 0.0722][index];
       }, 0);
     }
-    const pairs = [["surface", "brand"], ["surface", "muted"], ["surface", "ink"], ["surface", "danger"]];
+    const pairs = [["surface", "brand"], ["surface", "muted"], ["surface", "ink"], ["surface", "danger"], ["mint", "teal"], ["surface", "teal"]];
     return pairs.map(([bg, fg]) => [fg, (luminance(bg) + 0.05) / (luminance(fg) + 0.05)]);
   });
   for (const [color, ratio] of ratios) assert.ok(ratio >= 4.5, color + " contrast " + ratio);
@@ -154,6 +169,14 @@ test("keyboard flow, reflow and synthetic screen samples", { timeout: 120000 }, 
   const { id } = await prisma.resume.findFirstOrThrow({ where: { userId: user.id, title: rows[2].title } });
   await check("editor", "/resumes/" + id + "/edit", "Full Name");
   assert.equal(await workspace.count(), 0);
+  await page.setViewportSize({ width: 375, height: 700 });
+  const views = page.getByRole("navigation", { name: "Editor views" });
+  for (const name of ["Preview", "Design", "Job review", "Content"]) {
+    const control = views.getByRole("button", { name, exact: true });
+    await control.press("Enter");
+    await views.getByRole("button", { name, pressed: true, exact: true }).waitFor();
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("button", { name: "Version history" }).click();
   await page.getByText("No previous versions yet.").waitFor();
   await page.keyboard.press("Escape");
