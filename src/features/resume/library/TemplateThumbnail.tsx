@@ -10,6 +10,9 @@ export default function TemplateThumbnail({ template }: { template: TemplateId }
   }[template];
   return (
     <svg aria-hidden="true" viewBox="0 0 100 130" className="h-full rounded-sm bg-white shadow-sm ring-1 ring-black/5">
+      {template === "minimal" && <rect x="9" y="6" width="24" height="2" fill="#71717a" />}
+      {template === "compact" && <rect x="8" y="7" width="84" height="2" fill="#0c4a6e" />}
+      {template === "classic" && <path d="M10 26h80" stroke="#94a3b8" />}
       {template === "developer" && <rect x="9" y="7" width="3" height="17" fill={accent} />}
       {template === "graduate" && <rect x="6" y="5" width="88" height="21" fill="#e0e7ff" />}
       {template === "executive" && <path d="M10 25h80" stroke={accent} />}

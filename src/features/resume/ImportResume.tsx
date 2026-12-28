@@ -68,7 +68,7 @@ export default function ImportResume({ owner }: { owner: string }) {
 
   return (
     <section className="mx-auto max-w-3xl space-y-5 px-6 py-10">
-      <Link className="text-brand-hover" href="/dashboard">My résumés</Link>
+      <Link className="text-brand-hover" href="/resumes">My résumés</Link>
       <h1 className="page-title">Import a résumé</h1>
       <p>Choose a text-based PDF or UTF-8 text file up to 2 MB and 60,000 characters.
         PDFs can have up to 20 pages. Scans and locked files aren’t supported.</p>

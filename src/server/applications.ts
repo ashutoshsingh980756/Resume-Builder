@@ -15,6 +15,10 @@ export async function applications(userId: string) {
   return rows.map(row => ({ ...row, status: fields.shape.status.parse(row.status), letterFont: fields.shape.letterFont.parse(row.letterFont) }));
 }
 
+export function interviewingCount(userId: string) {
+  return prisma.application.count({ where: { userId, status: "Interviewing" } });
+}
+
 export async function upcomingReminders(userId: string) {
   return prisma.application.findMany({
     where: { userId, reminder: { gte: new Date().toISOString() } },

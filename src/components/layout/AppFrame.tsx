@@ -10,7 +10,7 @@ import Navigation from "./Navigation";
 
 const destinations = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/dashboard#library", label: "My résumés", icon: FileText },
+  { href: "/resumes", label: "My résumés", icon: FileText },
   { href: "/templates", label: "Templates", icon: PanelsTopLeft },
   { href: "/applications", label: "Applications", icon: BriefcaseBusiness },
 ];
@@ -31,7 +31,7 @@ export default function AppFrame({ children, header, footer, signedIn }: {
   const path = usePathname();
   const main = <main id="main" tabIndex={-1} className="min-w-0 flex-1">{children}</main>;
   if (path.startsWith("/resumes/")) return main;
-  const workspace = ["/dashboard", "/applications", "/settings", "/upload"].includes(path)
+  const workspace = ["/dashboard", "/resumes", "/applications", "/settings", "/upload"].includes(path)
     || (path === "/templates" && signedIn);
   if (!workspace) return <>{header}{main}{footer}</>;
 
