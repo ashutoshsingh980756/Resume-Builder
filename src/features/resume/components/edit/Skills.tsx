@@ -12,8 +12,8 @@ export default function Skills({ skills, onChange }: Props) {
   }
 
   return (
-    <div id="section-Skills" tabIndex={-1} className="scroll-mt-48 space-y-3">
-      <h3 className="text-sm font-semibold text-gray-700">Skills</h3>
+    <details open id="section-Skills" tabIndex={-1} className="scroll-mt-48 space-y-3 rounded-xl border border-line p-4">
+      <summary className="font-semibold">Skills</summary>
       <p className="text-sm text-muted">Paste a list separated by commas or new lines into a skill field.</p>
       {error && <p role="alert" className="text-danger">{error}</p>}
       <div className="flex flex-wrap gap-2">
@@ -60,6 +60,6 @@ export default function Skills({ skills, onChange }: Props) {
           <Plus size={13} /> Add Skill
         </button>
       </div>
-    </div>
+    </details>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/Action";
-import { Redo2, Undo2 } from "lucide-react";
+import { ArrowLeft, Eye, FileText, Palette, Search, Redo2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useResumeDraft } from "./useResumeDraft";
 import { useEffect, useRef, useState } from "react";
@@ -12,7 +12,7 @@ import type { Draft, SavedResume } from "./schema";
 
 import ShareDialog from "../sharing/ShareDialog";
 import { defaults } from "./design";
-import { focusSection } from "./sections";
+import { focusSection, focusIssue } from "./sections";
 import Downloads from "./components/Downloads";
 import RevisionHistory from "./components/RevisionHistory";
 import JobReview from "./guidance/JobReview";
@@ -29,7 +29,7 @@ const ResumeEditor = dynamic(() => import("./components/ResumeEditor"), {
 type Props = { owner?: string; initial: Draft | SavedResume; preview?: boolean; aiEnabled?: boolean };
 
 export default function Workspace({ owner, initial, preview = false, aiEnabled = false }: Props) {
-  const { draft, record, dirty, saving, message, change, save, conflict, discard, canUndo, canRedo, undo, redo } = useResumeDraft(initial, preview ? undefined : owner);
+  const { draft, record, dirty, saving, message, issuePath, change, save, conflict, discard, canUndo, canRedo, undo, redo } = useResumeDraft(initial, preview ? undefined : owner);
   const [showPaper, setShowPaper] = useState(preview);
   const [panel, setPanel] = useState("Content");
   const ready = Boolean(record && !dirty && !saving && !conflict);
@@ -63,26 +63,28 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
   const { contentRef, print } = useResumePrint(draft.title, draft.content.design);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <div className="mx-auto max-w-[1480px] px-3 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:px-6 lg:pb-8">
       <div className="sticky top-0 z-10 border-b border-line bg-surface py-2 lg:flex lg:items-center lg:gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <Link href="/resumes" className="text-link shrink-0 text-sm" onNavigate={event => {
+          <Link href="/resumes" className="text-link inline-flex min-h-11 shrink-0 items-center gap-1 text-sm" onNavigate={event => {
             if (dirty && !window.confirm("Leave without saving your changes?")) event.preventDefault();
-          }}>My résumés</Link>
+          }}><ArrowLeft size={16} aria-hidden />My résumés</Link>
           {preview ? <h1 title={draft.title} className="min-w-0 flex-1 truncate text-xl font-semibold">{draft.title}</h1> : <>
-            <input aria-label="Résumé title" value={draft.title} maxLength={120}
+            <input id="draft-title" aria-label="Résumé title" value={draft.title} maxLength={120}
               className="min-w-0 flex-1 border-b border-line py-2 text-base font-semibold"
               onChange={event => change({ title: event.target.value })} />
             <Button variant="secondary" disabled={saving || conflict} onClick={save}>Save</Button>
           </>}
         </div>
         <div className="mt-1 flex items-center justify-between gap-1 lg:mt-0 lg:gap-4">
-          {!preview && (
-            <div role="group" aria-label="Workspace view" className="mr-auto flex rounded-lg bg-canvas lg:hidden">
-              <Button variant="quiet" aria-pressed={!showPaper} className="aria-pressed:bg-brand-soft aria-pressed:text-brand" onClick={() => switchPanel(false)}>Edit</Button>
-              <Button variant="quiet" aria-pressed={showPaper} className="aria-pressed:bg-brand-soft aria-pressed:text-brand" onClick={() => switchPanel(true)}>Preview</Button>
-            </div>
-          )}
+          {!preview && <p role="status" className="min-w-0 flex-1 text-xs text-muted [overflow-wrap:anywhere] lg:max-w-64">
+            {message || (record ? "Saved" : "Save to enable export")}
+            {issuePath && <button type="button" className="text-link ml-2" onClick={() => {
+              switchPanel(false);
+              setPanel("Content");
+              requestAnimationFrame(() => focusIssue(issuePath));
+            }}>Fix field</button>}
+          </p>}
           {preview && record && <Link className="text-link mr-auto" href={`/resumes/${record.id}/edit`}>Edit</Link>}
           <Downloads key={ready ? [owner, record?.id, record?.version].join("/") : "pending"}
             owner={owner} record={ready ? record : null} draft={draft} print={print}
@@ -103,9 +105,6 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
         {!preview && <div className="flex min-w-0 flex-1 basis-60 flex-wrap items-center gap-1">
           <Button variant="quiet" aria-label="Undo" title="Undo" disabled={!canUndo} onClick={undo}><Undo2 size={18}/></Button>
           <Button variant="quiet" aria-label="Redo" title="Redo" disabled={!canRedo} onClick={redo}><Redo2 size={18}/></Button>
-          <p role="status" className="min-w-0 flex-1 px-2 text-sm text-muted [overflow-wrap:anywhere]">
-            {message || (record ? "Saved" : "Save to enable export")}
-          </p>
           {conflict && <button className="text-link text-sm" onClick={discard}>Discard local changes and reload</button>}
         </div>}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
@@ -121,13 +120,13 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
             <span className="font-medium text-muted">Preview saved version</span>)}
         </div>
       </div>
-      <div className={preview ? "mx-auto max-w-4xl" : "grid gap-6 lg:grid-cols-2"}>
+      <div className={preview ? "mx-auto max-w-4xl" : "grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"}>
         {!preview && (
           <fieldset className={`min-w-0 rounded-xl border border-line p-4 ${showPaper ? "hidden lg:block" : ""}`}>
-            <div role="group" aria-label="Editor tools" className="mb-5 grid grid-cols-3 rounded-lg bg-canvas p-1">
+            <div role="group" aria-label="Editor tools" className="mb-5 hidden grid-cols-3 rounded-lg bg-canvas p-1 lg:grid">
               {["Content", "Design", "Job review"].map(name => (
                 <button key={name} type="button" aria-pressed={panel === name} onClick={() => setPanel(name)}
-                  className="min-h-11 rounded-md text-sm font-semibold text-muted hover:text-ink aria-pressed:bg-surface aria-pressed:text-brand aria-pressed:shadow-sm">
+                  className="min-h-11 rounded-md text-sm font-semibold text-muted hover:text-ink aria-pressed:bg-mint aria-pressed:text-teal aria-pressed:shadow-sm">
                   {name}
                 </button>
               ))}
@@ -149,7 +148,7 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
             </div>
           </fieldset>
         )}
-        <div className={`min-w-0 self-start rounded-xl bg-canvas p-2 lg:sticky lg:top-24 ${showPaper ? "" : "hidden lg:block"}`}>
+        <div className={`min-w-0 self-start rounded-xl bg-brand-soft p-3 lg:sticky lg:top-24 ${showPaper ? "" : "hidden lg:block"}`}>
           <PaperPreview design={draft.content.design}>
             <div ref={contentRef} className="@container [overflow-wrap:anywhere]">
               <ResumeViewer template={draft.templateId} data={draft.content} />
@@ -157,6 +156,18 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
           </PaperPreview>
         </div>
       </div>
+      {!preview && <nav aria-label="Editor views" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-surface p-1 pb-[max(.25rem,env(safe-area-inset-bottom))] lg:hidden">
+        {Object.entries({ Content: FileText, Design: Palette, "Job review": Search, Preview: Eye }).map(([name, Icon]) =>
+          <button type="button" key={name} aria-pressed={showPaper ? name === "Preview" : panel === name}
+            className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-muted aria-pressed:bg-mint aria-pressed:text-teal"
+            onClick={() => {
+              switchPanel(name === "Preview");
+              if (name !== "Preview") {
+                if (panel !== name) requestAnimationFrame(() => window.scrollTo(0, 0));
+                setPanel(name);
+              }
+            }}><Icon size={18} aria-hidden />{name}</button>)}
+      </nav>}
     </div>
   );
 }

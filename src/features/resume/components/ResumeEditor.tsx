@@ -34,7 +34,7 @@ export default function ResumeEditor({ data, template = "classic", aiEnabled, on
   }
 
   return (
-    <div className="space-y-6 divide-y divide-gray-200 [&>div]:pb-5">
+    <div className="space-y-3 [&_summary]:cursor-pointer">
       <nav aria-label="Résumé sections" className="pb-4 text-sm">
         <select className="field-control sm:hidden" aria-label="Jump to section" value=""
           onChange={event => focusSection(event.target.value)}>
@@ -48,8 +48,8 @@ export default function ResumeEditor({ data, template = "classic", aiEnabled, on
           ))}
         </div>
       </nav>
-      <div id="section-Personal" tabIndex={-1} className="scroll-mt-48 space-y-4">
-        <h2 className="text-lg font-semibold">Personal details</h2>
+      <details open id="section-Personal" tabIndex={-1} className="scroll-mt-48 space-y-4 rounded-xl border border-line p-4">
+        <summary className="font-semibold">Personal details</summary>
         <p className="text-sm text-muted">Start with your name and a way to reach you. Leave out anything you don’t want to share.</p>
         <TextField label="Full Name" value={data.name} onChange={name => update({ name })} />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -57,10 +57,11 @@ export default function ResumeEditor({ data, template = "classic", aiEnabled, on
           <TextField label="Phone" type="tel" value={data.phone} onChange={phone => update({ phone })} />
         </div>
         <TextField label="Address" value={data.address} onChange={address => update({ address })} />
-      </div>
-      <div id="section-Summary" tabIndex={-1} className="scroll-mt-48">
+      </details>
+      <details open id="section-Summary" tabIndex={-1} className="scroll-mt-48 space-y-3 rounded-xl border border-line p-4">
+        <summary className="font-semibold">Summary</summary>
         <div className="mb-2 space-y-2">
-          <label className="text-sm font-semibold text-gray-700" htmlFor="resume-summary">Summary</label>
+          <label className="sr-only" htmlFor="resume-summary">Summary</label>
           {aiEnabled !== undefined && <AIAssistButton
             enabled={aiEnabled}
             context={{ type: "summary", existingText: data.summary, skills: data.skills }}
@@ -76,7 +77,7 @@ export default function ResumeEditor({ data, template = "classic", aiEnabled, on
           rows={4}
           className="field-control"
         />
-      </div>
+      </details>
       <DatePickerProvider>
         <Experiences aiEnabled={aiEnabled} experience={data.experience} onChange={experience => update({ experience })} />
         <Educations education={data.education} onChange={education => update({ education })} />

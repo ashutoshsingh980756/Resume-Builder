@@ -21,8 +21,32 @@ export function moveSection(order: SectionId[], from: number, to: number) {
 export function focusSection(name: string) {
   const target = document.getElementById("section-" + name);
   if (!target) return;
-  const group = target.closest("details");
+  const group = target.closest("details") ?? target.querySelector("details");
   if (group) group.open = true;
   target.focus({ preventScroll: true });
   target.scrollIntoView({ block: "start" });
+}
+
+// Keep validation non-disruptive during autosave. Jump only on explicit request.
+export function focusIssue(path: PropertyKey[]) {
+  if (path[0] === "title") return document.getElementById("draft-title")?.focus();
+  const [, key, index, field] = path;
+  const section = ids.find(id => id === key);
+  const name = section ? titles[section] : "Personal";
+  focusSection(name);
+  const container = document.getElementById("section-" + name);
+  if (!container) return;
+  const row = typeof index === "number" ? container.querySelectorAll("details details")[index] : undefined;
+  if (row instanceof HTMLDetailsElement) row.open = true;
+  const labels: Record<string, string> = {
+    name: "Full Name", email: "Email", phone: "Phone", address: "Address", jobTitle: "Job Title",
+    company: "Company", role: "Role", degree: "Degree", school: "School", institution: "Institution",
+  };
+  const scope = row ?? container;
+  const label = labels[String(field ?? key)];
+  const input = label
+    ? Array.from(scope.querySelectorAll("label")).find(item => item.textContent?.trim() === label)?.control
+    : scope.querySelector<HTMLElement>("textarea") ?? scope.querySelectorAll("input")[Number(index ?? 0)];
+  input?.focus();
+  input?.scrollIntoView({ block: "center" });
 }
