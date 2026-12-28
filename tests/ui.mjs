@@ -28,13 +28,19 @@ test("keyboard flow, reflow and synthetic screen samples", { timeout: 120000 }, 
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.ok(overflow <= 1, name + " overflows at " + width + " by " + overflow);
+      if (name === "home") {
+        await page.waitForFunction(() => {
+          const sample = document.querySelector(".resume-sheet");
+          return sample && sample.getBoundingClientRect().right <= innerWidth - 12;
+        });
+      }
       if (width === 320 || width === 1440) {
         await page.screenshot({ path: "ui-samples/" + name + "-" + width + ".png", animations: "disabled" });
       }
     }
   }
 
-  await check("home", "/", "Create a résumé for your next role.");
+  await check("home", "/", "Live preview");
   const ratios = await page.evaluate(() => {
     const theme = getComputedStyle(document.documentElement);
     function luminance(token) {

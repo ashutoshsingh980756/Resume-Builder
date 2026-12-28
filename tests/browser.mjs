@@ -39,7 +39,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
       await menu.waitFor();
       assert.ok(await menu.evaluate(node => node === document.activeElement));
       await menu.click();
-      await page.getByRole("link", { name: "About", exact: true }).click();
+      await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "About", exact: true }).click();
       await page.getByRole("heading", { name: "Make your experience easy to see." }).waitFor();
       await menu.click();
       await page.getByRole("link", { name: "Contact", exact: true }).click();
@@ -49,7 +49,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
       await page.goto("/missing-public-page");
       await page.getByRole("heading", { name: "We couldn’t find that page" }).waitFor();
       await page.getByRole("link", { name: "Go home" }).click();
-      await page.getByRole("heading", { name: "Create a résumé for your next role." }).waitFor();
+      await page.getByRole("heading", { name: "Build a résumé for your next job." }).waitFor();
       await page.goto("/templates");
       await page.getByRole("button", { name: "Preview Modern" }).click();
       await page.getByRole("dialog", { name: "Modern example" }).waitFor();
@@ -494,4 +494,39 @@ test("PDF checks, stale revisions, undo and writing targets", { timeout: 90000 }
   await button("Download PDF").click();
   await dialog.getByText(/Reload the latest/).waitFor();
   assert.equal(await dialog.locator("canvas").count(), 0);
+});
+
+test("guest design choice survives password login, save and reload", { timeout: 60000 }, async t => {
+  await startServer(t, origin);
+  const helpers = (await createFixture().$context).test;
+  const user = await helpers.saveUser(helpers.createUser({
+    email: randomUUID() + "@example.com", name: "Sample Applicant", emailVerified: true,
+  }));
+  t.after(() => helpers.deleteUser(user.id));
+  const { headers } = await helpers.login({ userId: user.id });
+  const password = randomUUID();
+  await auth.api.setPassword({ headers, body: { newPassword: password } });
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ baseURL: origin, viewport: { width: 375, height: 812 } });
+  page.setDefaultTimeout(10000);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Creative", exact: true }).click();
+  await page.getByRole("button", { name: "Plum", exact: true }).click();
+  await page.getByRole("link", { name: "Use this design" }).click();
+  await page.waitForURL(url => url.pathname === "/login");
+  assert.equal(new URL(page.url()).searchParams.get("next"), "/resumes/new?template=creative&accent=Plum");
+  await page.locator("input[name=email]").fill(user.email);
+  await page.locator("input[name=password]").fill(password);
+  await page.locator("button[type=submit]").click();
+  await page.waitForURL(url => url.pathname === "/resumes/new");
+  assert.equal(await page.getByLabel("Full Name").inputValue(), user.name);
+  assert.equal(await page.getByLabel("Summary", { exact: true }).inputValue(), "");
+  await page.getByLabel("Résumé title").fill("Saved color");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.waitForURL("**/resumes/*/edit");
+  await page.reload();
+  await page.getByRole("button", { name: "Design", exact: true }).click();
+  assert.equal(await page.getByRole("combobox", { name: "Template", exact: true }).inputValue(), "creative");
+  assert.equal(await page.getByRole("combobox", { name: "Heading color" }).inputValue(), "Plum");
 });

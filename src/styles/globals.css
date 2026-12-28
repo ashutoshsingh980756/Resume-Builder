@@ -38,6 +38,9 @@
 .resume-sheet:is([data-font="Sans"],[data-font="Serif"],[data-font="Mono"]) :is(h1,h2,h3,p) { font-family: inherit; }
 .resume-sheet[data-size="Small"] > div { font-size: 14px; }
 .resume-sheet[data-size="Large"] > div { font-size: 18px; }
+.resume-sheet[data-accent="Teal"] { --ink: #126d72; }
+.resume-sheet[data-accent="Blue"] { --ink: #195cba; }
+.resume-sheet[data-accent="Rust"] { --ink: #a94d3d; }
 .resume-sheet[data-accent="Navy"] { --ink: #193454; }
 .resume-sheet[data-accent="Forest"] { --ink: #115740; }
 .resume-sheet[data-accent="Plum"] { --ink: #682c5b; }

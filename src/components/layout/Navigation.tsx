@@ -6,7 +6,10 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 const pages = [
+  { href: "/#steps", label: "How it works" },
+  { href: "/#features", label: "Features" },
   { href: "/templates", label: "Templates" },
+  { href: "/#faq", label: "FAQs" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
@@ -49,10 +52,10 @@ export default function Navigation({ children, accountOnly = false }: { children
       </button>
       <div id={id} onClick={event => {
         if ((event.target as Element).closest("a")) setOpen(false);
-      }} className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col border-y border-line bg-surface px-5 py-3 shadow-sm lg:static lg:flex lg:flex-row lg:items-center lg:gap-6 lg:border-0 lg:p-0 lg:shadow-none`}>
+      }} className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col border-y border-line bg-surface px-5 py-3 shadow-sm lg:static lg:flex lg:flex-row lg:items-center lg:gap-4 lg:border-0 lg:p-0 lg:shadow-none`}>
         {!accountOnly && pages.map(({ href, label }) => (
           <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
-            className="inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-ink aria-[current=page]:text-brand-hover lg:first:ml-5">
+            className={`inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-ink aria-[current=page]:text-brand-hover lg:first:ml-5 ${href === "/about" || href === "/contact" ? "lg:hidden" : ""}`}>
             {label}
           </Link>
         ))}
