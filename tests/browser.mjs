@@ -81,7 +81,9 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.getByText(/Google wasn’t connected/).waitFor();
   await page.getByRole("link", { name: "Overview" }).click();
   await page.getByText("New résumé").click();
-  await page.locator('a[href="/resumes/new?template=modern"]').click();
+  const useModern = page.getByRole("link", { name: "Use Modern", exact: true });
+  assert.equal(await useModern.getAttribute("href"), "/resumes/new?template=modern");
+  await useModern.click();
   const title = page.getByLabel("Résumé title");
   const summary = page.getByLabel("Summary", { exact: true });
   const save = page.getByRole("button", { name: "Save", exact: true });
