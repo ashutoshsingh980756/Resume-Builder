@@ -39,11 +39,10 @@ export default function ResumeLibrary({ drafts: initial, owner, name, reminders 
   if (sort === "title") visible.sort((a, b) => a.title.localeCompare(b.title, "en", { numeric: true }));
   const [list, setList] = useState(false);
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+    <div id="library" className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
       <div className="flex flex-wrap items-center justify-between gap-5">
         <h1 className="page-title">My résumés</h1>
         <div className="flex flex-wrap gap-2">
-          <ActionLink variant="secondary" href="/applications">Applications</ActionLink>
           <ActionLink variant="secondary" href="/upload"><Upload size={16} />Import</ActionLink>
           <ActionLink href="/templates"><Plus size={18} />New résumé</ActionLink>
         </div>

@@ -1,14 +1,12 @@
 import GuestLinks from "@/features/auth/components/GuestLinks";
 import LogoutButton from "@/features/auth/components/LogoutButton";
-import { currentUser } from "@/server/auth/session";
 import { ActionLink } from "@/components/ui/Action";
 import Navigation from "./Navigation";
 
-export default async function NavBar() {
-  const user = await currentUser();
+export default function NavBar({ signedIn }: { signedIn: boolean }) {
   return (
     <Navigation>
-      {user ? (
+      {signedIn ? (
         <>
           <ActionLink href="/dashboard" variant="secondary">Dashboard</ActionLink>
           <ActionLink href="/settings" variant="quiet">Settings</ActionLink>

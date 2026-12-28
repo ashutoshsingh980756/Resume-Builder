@@ -73,7 +73,7 @@ export async function checkRelease(browser, baseURL, accounts) {
   assert.equal((await owner.request.delete(path, { headers: { origin: baseURL } })).status(), 204);
   assert.equal((await owner.request.get(path)).status(), 404);
   for (const page of pages) {
-    await page.getByText("Sign out", { exact: true }).click();
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await page.waitForURL("**/login");
     assert.equal((await page.request.get("/api/resumes")).status(), 401);
   }

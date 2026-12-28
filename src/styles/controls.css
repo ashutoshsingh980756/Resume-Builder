@@ -8,11 +8,11 @@
   }
 
   .action-secondary {
-    @apply border-slate-300 bg-surface text-ink hover:border-control hover:bg-canvas;
+    @apply border-line bg-surface text-ink hover:border-control hover:bg-canvas;
   }
 
   .action-quiet {
-    @apply px-3 text-muted hover:bg-canvas hover:text-ink;
+    @apply px-3 text-muted hover:bg-mint hover:text-teal;
   }
 
   .action:disabled {

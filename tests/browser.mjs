@@ -79,7 +79,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.getByRole("button", { name: "Connect Google" }).waitFor();
   await page.goto("/settings?linkFailed=1");
   await page.getByText(/Google wasn’t connected/).waitFor();
-  await page.getByRole("link", { name: "Dashboard" }).click();
+  await page.getByRole("link", { name: "Overview" }).click();
   await page.getByText("New résumé").click();
   await page.locator('a[href="/resumes/new?template=modern"]').click();
   const title = page.getByLabel("Résumé title");
@@ -302,7 +302,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.getByText("Save application").click();
   await page.getByLabel("Filter by status").selectOption("Offered");
   await page.getByText("No applications with this status.").waitFor();
-  await page.getByText("My résumés", { exact: true }).click();
+  await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "My résumés" }).click();
   await page.getByRole("link", { name: "Import", exact: true }).click();
   const file = page.getByLabel("Résumé file");
   const upload = (name, mimeType, buffer) => file.setInputFiles({ name, mimeType, buffer });
@@ -363,7 +363,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
     await actions(name).waitFor({ state: "detached" });
   }
   await page.getByText(/Your saved résumés/).waitFor();
-  await page.getByText("Sign out", { exact: true }).click();
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.waitForURL("**/login");
   await page.goto("/dashboard");
   await page.waitForURL("**/login");
