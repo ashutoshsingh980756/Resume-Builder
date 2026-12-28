@@ -135,7 +135,7 @@ test("keyboard flow, reflow and synthetic screen samples", { timeout: 120000 }, 
   await button("Save job").click();
   await page.getByText("Orchard Studio · Saved").waitFor();
   await button("Edit").click();
-  await page.getByLabel("Status", { exact: true }).selectOption("Applied");
+  await page.getByRole("combobox", { name: "Status", exact: true }).selectOption("Applied");
   await page.getByLabel("Submitted résumé").selectOption({ index: 1 });
   await button("Save application").click();
   await page.getByText(/Submitted version 1/).waitFor();
@@ -145,7 +145,7 @@ test("keyboard flow, reflow and synthetic screen samples", { timeout: 120000 }, 
   await button("Edit").press("Enter");
   assert.equal(await page.getByLabel("Submitted résumé").count(), 0);
   assert.equal(await page.getByRole("option", { name: "Saved", exact: true }).count(), 0);
-  await page.getByLabel("Status", { exact: true }).selectOption("Interviewing");
+  await page.getByRole("combobox", { name: "Status", exact: true }).selectOption("Interviewing");
   await button("Save application").click();
   await page.getByText("Orchard Studio · Interviewing").waitFor();
   await page.getByText(/Submitted version 1/).waitFor();
