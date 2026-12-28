@@ -68,6 +68,15 @@ test("keyboard flow, reflow and synthetic screen samples", { timeout: 120000 }, 
   await page.getByRole("dialog").waitFor();
   await page.keyboard.press("Escape");
   assert.ok(await opener.evaluate(node => document.activeElement === node));
+  await page.getByRole("button", { name: "Favorite Modern", exact: true }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Favorite Modern", pressed: true }).waitFor();
+  await page.getByRole("button", { name: "Favorites", exact: true }).click();
+  assert.equal(await page.getByRole("article").count(), 1);
+  await opener.click();
+  const use = page.getByRole("dialog").getByRole("link", { name: "Use Modern" });
+  assert.equal(await use.getAttribute("href"), "/login?next=%2Fresumes%2Fnew%3Ftemplate%3Dmodern");
+  await page.keyboard.press("Escape");
   await check("login", "/login", "Welcome back");
   await check("register", "/register", "Create your account");
   await check("forgot", "/forgot-password", "Forgot your password?");
