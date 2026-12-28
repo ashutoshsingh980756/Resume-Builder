@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Resume Builder",
   icons: { icon: "/folded-r.svg" },
-  description: "Create, edit and print your résumé.",
+  description: "Build and tailor résumés, download PDF or Word files and track job applications.",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

@@ -18,7 +18,7 @@ function clear(key: string) {
 export function useResumeDraft(initial: Draft | SavedResume, owner?: string) {
   const router = useRouter();
   const [key] = useState(() => owner ? "resume:" + owner + ":" +
-    ("id" in initial ? initial.id : "new:" + initial.templateId) : "");
+    ("id" in initial ? initial.id : "new:" + initial.templateId + (initial.content.design?.accent ? ":" + initial.content.design.accent : "")) : "");
   const existing = "id" in initial;
   const [draft, setDraft] = useState<Draft>({
     title: initial.title, templateId: initial.templateId, content: initial.content,

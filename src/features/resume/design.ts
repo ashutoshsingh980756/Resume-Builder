@@ -1,9 +1,10 @@
+import { accents } from "./accents";
 import { z } from "zod";
 
 export const designSchema = z.strictObject({
   font: z.enum(["Default", "Sans", "Serif", "Mono"]),
   size: z.enum(["Default", "Small", "Large"]),
-  accent: z.enum(["Default", "Navy", "Forest", "Plum", "Charcoal"]),
+  accent: z.enum(accents),
   margin: z.enum(["Default", "Narrow", "Wide"]),
   spacing: z.enum(["Default", "Tight", "Relaxed"]),
 });

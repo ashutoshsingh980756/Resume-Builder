@@ -18,3 +18,12 @@ it("returns to settings after login without accepting arbitrary parameters", () 
   expect(authPath("/login", "/settings")).toBe("/login?next=%2Fsettings");
   expect(authPath("/login", "/settings?linkFailed=1")).toBe("/login");
 });
+
+it("preserves only known layout and color pairs", () => {
+  const choice = "/resumes/new?template=creative&accent=Plum";
+  expect(new URL(authPath("/login", choice), "https://example.org").searchParams.get("next")).toBe(choice);
+  for (const destination of [choice + "&accent=Blue", choice + "&redirect=/", choice + "#x",
+    "/resumes/new?template=creative&accent=orange", "/resumes/new?template=unknown&accent=Blue"]) {
+    expect(cvDestination(destination)).toBe("/dashboard");
+  }
+});

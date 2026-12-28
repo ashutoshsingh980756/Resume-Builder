@@ -1,30 +1,26 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { authPath } from "@/features/auth/auth-paths";
 import { catalog, templateIds } from "@/features/resume/catalog";
 import TemplateThumbnail from "@/features/resume/library/TemplateThumbnail";
 
 export default function PickTemplate({ signedIn }: { signedIn: boolean }) {
-  return (
-    <section className="page-width pb-16">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-2xl font-semibold tracking-tight">Choose a template</h2>
-        <Link href="/templates" className="text-link">Compare templates</Link>
+  return <section className="bg-canvas py-10">
+    <div className="page-width">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="page-title">Popular templates</h2>
+        <Link href="/templates" className="text-link">View all {templateIds.length} →</Link>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {templateIds.map(id => {
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {(["classic", "creative", "graduate", "developer"] as const).map(id => {
           const path = "/resumes/new?template=" + id;
-          return (
-            <Link key={id} href={signedIn ? path : authPath("/login", path)} prefetch={false}
-              className="flex items-center gap-4 rounded-lg border border-line p-4 hover:border-brand">
-              <div className="h-24 shrink-0"><TemplateThumbnail template={id} /></div>
-              <div>
-                <h3 className="font-semibold">{catalog[id].name}</h3>
-                <p className="mt-2 text-sm text-muted">{catalog[id].description}</p>
-              </div>
-            </Link>
-          );
+          return <Link key={id} href={signedIn ? path : authPath("/login", path)} prefetch={false}
+            className="overflow-hidden rounded-xl border border-line bg-surface hover:border-brand">
+            <div className="flex h-36 justify-center bg-brand-soft pt-4 sm:h-56"><TemplateThumbnail template={id} /></div>
+            <h3 className="flex items-center justify-between p-3 text-sm font-semibold">{catalog[id].name}<ArrowRight aria-hidden size={16} /></h3>
+          </Link>;
         })}
       </div>
-    </section>
-  );
+    </div>
+  </section>;
 }
