@@ -13,6 +13,7 @@ export const fields = z.strictObject({
 export const create = fields.extend({ submission: z.strictObject({ id: required, version: z.number().int().positive() }).optional() });
 export const identity = z.strictObject({ id: required, version: z.number().int().positive() });
 export const edit = fields.extend(identity.shape);
-export type Entry = z.infer<typeof edit> & {
+export type Entry = Omit<z.infer<typeof edit>, "status"> & {
+  status: z.infer<typeof edit>["status"] | "Saved";
   resumeId: string | null; submitted: number | null; resume: { title: string; version: number } | null;
 };
