@@ -7,7 +7,7 @@ export default function NotFound() {
       <h1 className="page-title">We couldn’t find that page</h1>
       <p className="my-5 text-muted">Check the link. For a private résumé, sign in with the account that saved it and open it from your dashboard.</p>
       <div className="flex flex-wrap gap-3">
-        <ActionLink href="/dashboard">My résumés</ActionLink>
+        <ActionLink href="/resumes">My résumés</ActionLink>
         <ActionLink variant="secondary" href="/">Go home</ActionLink>
       </div>
     </section>

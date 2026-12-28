@@ -66,7 +66,7 @@ export default function Workspace({ owner, initial, preview = false, aiEnabled =
     <div className="mx-auto max-w-7xl px-4 py-8">
       <div className="sticky top-0 z-10 border-b border-line bg-surface py-2 lg:flex lg:items-center lg:gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <Link href="/dashboard" className="text-link shrink-0 text-sm" onNavigate={event => {
+          <Link href="/resumes" className="text-link shrink-0 text-sm" onNavigate={event => {
             if (dirty && !window.confirm("Leave without saving your changes?")) event.preventDefault();
           }}>My résumés</Link>
           {preview ? <h1 title={draft.title} className="min-w-0 flex-1 truncate text-xl font-semibold">{draft.title}</h1> : <>

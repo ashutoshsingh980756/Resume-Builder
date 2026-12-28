@@ -100,10 +100,15 @@ test("keyboard flow, reflow and synthetic screen samples", { timeout: 120000 }, 
     updatedAt: new Date(Date.UTC(2026, 0, 25 - index)),
   }));
   await prisma.resume.createMany({ data: rows });
-  await check("library", "/dashboard", "Design application 1");
+  await check("overview", "/dashboard", "Recent résumés");
+  assert.equal(await page.getByRole("list", { name: "Saved résumés" }).getByRole("listitem").count(), 3);
+  const latest = await page.getByText("Continue editing →").locator("..").getAttribute("href");
+  await page.getByRole("link", { name: /View library/ }).click();
+  await page.waitForURL("**/resumes");
+  await check("library", "/resumes", "Design application 1");
   const workspace = page.getByRole("navigation", { name: "Workspace" });
   assert.equal(await workspace.getByRole("link").count(), 4);
-  assert.equal(await workspace.locator('[aria-current="page"]').innerText(), "Overview");
+  assert.equal(await workspace.locator('[aria-current="page"]').innerText(), "My résumés");
   assert.equal(await page.locator("main").count(), 1);
   assert.equal(await page.locator('link[rel="icon"]').first().getAttribute("href"), "/folded-r.svg");
   const search = page.getByRole("searchbox", { name: "Search résumés" });
@@ -117,7 +122,7 @@ test("keyboard flow, reflow and synthetic screen samples", { timeout: 120000 }, 
   await page.getByText("Reset filters").click();
   assert.equal(await items.count(), 20);
   const recent = await items.first().getByRole("link").first().getAttribute("href");
-  assert.equal(await page.getByText("Continue editing →").locator("..").getAttribute("href"), recent);
+  assert.equal(latest, recent);
   await page.setViewportSize({ width: 320, height: 800 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await check("settings", "/settings", "Account settings");

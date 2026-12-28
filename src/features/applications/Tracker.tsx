@@ -84,7 +84,6 @@ export default function Tracker({ initial, resumes, owner }: { initial: Entry[];
   }
 
   return <div className="mx-auto max-w-4xl px-4 py-10">
-    <Link href="/dashboard" className="text-link">My résumés</Link>
     <div className="my-5 flex flex-wrap items-center justify-between gap-3">
       <h1 className="page-title">Applications</h1>
       {!editing && <Button disabled={busy} onClick={() => setEditing("new")}>Add application</Button>}
