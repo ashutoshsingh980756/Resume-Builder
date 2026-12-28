@@ -34,7 +34,7 @@ export default function FollowUp({ entry, owner }: { entry: Entry | null; owner:
       <label>Interview reminder
         <input className="field-control" type="datetime-local" name="reminder" value={time} onChange={e => setTime(e.target.value)} />
       </label>
-      <p className="text-sm text-muted">Shown in Applications only · {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
+      <p className="text-sm text-muted">Upcoming reminders also appear on Overview · {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
       {time && <Button variant="quiet" onClick={() => setTime("")}>Clear reminder</Button>}
     </div>
     <div>

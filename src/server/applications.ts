@@ -12,7 +12,7 @@ export async function applications(userId: string) {
       submitted: true, resumeId: true, resume: { select: { title: true, version: true } },
     },
   });
-  return rows.map(row => ({ ...row, status: row.status === "Saved" ? "Saved" as const : fields.shape.status.parse(row.status), letterFont: fields.shape.letterFont.parse(row.letterFont) }));
+  return rows.map(row => ({ ...row, status: fields.shape.status.parse(row.status), letterFont: fields.shape.letterFont.parse(row.letterFont) }));
 }
 
 export function interviewingCount(userId: string) {

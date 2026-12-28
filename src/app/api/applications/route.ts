@@ -22,16 +22,29 @@ export function POST(request: Request) {
   });
 }
 
-async function mutate(request: Request, remove: boolean) {
+export function PUT(request: Request) {
   return authenticated(request, async userId => {
-    const body = await readJson(request, remove ? identity : edit, 128 * 1024);
+    const body = await readJson(request, edit, 128 * 1024);
     if (body instanceof Response) return body;
-    const { id, version, ...changes } = body;
-    const where = { id, version, userId };
-    const result = remove ? await prisma.application.deleteMany({ where })
-      : await prisma.application.updateMany({ where, data: { ...changes, version: { increment: 1 } } });
+    const { id, version, submission, ...changes } = body;
+    if (submission && !await prisma.resume.findFirst({ where: { userId, ...submission }, select: { id: true } })) {
+      return error(409, "Résumé changed or unavailable. Reload to select the submitted version.");
+    }
+    // A submission is write-once, even if the linked résumé has since been deleted.
+    const result = await prisma.application.updateMany({
+      where: { id, version, userId, ...(submission || changes.status === "Saved" ? { submitted: null } : {}) },
+      data: { ...changes, version: { increment: 1 },
+        ...(submission && { resumeId: submission.id, submitted: submission.version }) },
+    });
     return result.count ? new Response(null, { status: 204 }) : error(409, "Application unavailable or changed. Reload and retry.");
   });
 }
-export function PUT(request: Request) { return mutate(request, false); }
-export function DELETE(request: Request) { return mutate(request, true); }
+
+export function DELETE(request: Request) {
+  return authenticated(request, async userId => {
+    const body = await readJson(request, identity, 2048);
+    if (body instanceof Response) return body;
+    const result = await prisma.application.deleteMany({ where: { ...body, userId } });
+    return result.count ? new Response(null, { status: 204 }) : error(409, "Application unavailable or changed. Reload and retry.");
+  });
+}
