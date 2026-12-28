@@ -8,7 +8,7 @@ import { startServer } from "./server.mjs";
 const { origin, createFixture } = setupAuth({ origin: "http://127.0.0.1:32191", mail: false });
 
 async function checkWidths(page, route) {
-  for (const width of [320, 375, 768, 1440]) {
+  for (const width of [320, 375, 768, 1023, 1024, 1440]) {
     await page.setViewportSize({ width, height: 812 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(overflow <= 1, route + " overflows at " + width + "px");
@@ -41,7 +41,7 @@ test("responsive pages and autosave", { timeout: 180000 }, async t => {
       }
       const { cookies } = await helpers.login({ userId: user.id });
       await context.addCookies(cookies.map(({ name, value }) => ({ name, value, url: origin })));
-      for (const path of ["/dashboard", "/resumes", "/settings", "/templates", "/upload", "/resumes/new?template=unknown"]) {
+      for (const path of ["/dashboard", "/resumes", "/applications", "/settings", "/templates", "/upload", "/resumes/new?template=unknown"]) {
         assert.equal((await page.goto(path)).status(), 200, path);
         assert.equal(new URL(page.url()).pathname, path.split("?")[0]);
         await checkWidths(page, path);

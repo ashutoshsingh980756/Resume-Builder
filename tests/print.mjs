@@ -108,7 +108,8 @@ test("print each template from edit and preview", { timeout: 240000 }, async t =
         await page.getByRole("button", { name: "Print", exact: true }).click();
         await page.waitForFunction(() => Boolean(window.printSample), null, { timeout: 5000 });
         await output.setContent(await page.evaluate(() => window.printSample));
-        assert.equal(await output.locator("button,input,textarea,select").count(), 0);
+        assert.equal(await output.locator("button,input,textarea,select,nav,img[src*=folded-r]").count(), 0);
+        assert.equal(await output.getByText("Resume Builder", { exact: true }).count(), 0);
         assert.equal(await output.getByText("Sample project").count(), 1);
         assert.equal(await output.locator("h3").count(), count + 1);
         const name = [templateId, count, mode].join("-");
