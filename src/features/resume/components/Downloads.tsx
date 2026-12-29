@@ -45,6 +45,10 @@ export default function Downloads({ owner, record, draft, print, jump, tighten }
       } else {
         const res = await fetch("/api/export", { method: "POST", signal, headers,
           body: JSON.stringify({ id, version, format }) });
+        if (res.status === 401 || res.status === 403) {
+          return setMessage("Sign in to the account that owns this résumé and try again.");
+        }
+        if (res.status === 503) return setMessage("PDF export is busy. Retry shortly or download DOCX.");
         if (res.status === 409) {
           setFile(undefined);
           return setMessage("Reload the latest version before downloading.");
@@ -66,7 +70,9 @@ export default function Downloads({ owner, record, draft, print, jump, tighten }
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);
       close();
     } catch {
-      if (!request.signal.aborted) setMessage("Download failed. Retry or choose Print to save a PDF.");
+      if (!request.signal.aborted) setMessage(format === "pdf"
+        ? "Download failed. Retry or choose Print to save a PDF."
+        : "Word download failed. Retry or download the PDF instead.");
     } finally {
       if (pending.current === request) {
         pending.current = null;

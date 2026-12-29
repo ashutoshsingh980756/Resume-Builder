@@ -4,11 +4,11 @@ import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
 import { loadTypeScript } from "./auth-fixture.mjs";
 
-export async function startServer(t, origin, liveAI = false) {
-  const env = { ...process.env, NODE_ENV: "production" };
+export async function startServer(t, origin, liveAI = false, development = false) {
+  const env = { ...process.env, NODE_ENV: development ? "development" : "production" };
   if (!liveAI) env.GOOGLE_GENERATIVE_AI_API_KEY = "test-only";
   const server = spawn(process.execPath, [
-    loadTypeScript.resolve("next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", "32191",
+    loadTypeScript.resolve("next/dist/bin/next"), ...(development ? ["dev", "--turbopack"] : ["start"]), "-H", "127.0.0.1", "-p", "32191",
   ], { stdio: "inherit", env });
   t.after(async () => {
     if (server.exitCode === null && server.signalCode === null) {
@@ -23,7 +23,7 @@ export async function startServer(t, origin, liveAI = false) {
       }
     }
   });
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < (development ? 300 : 100); i++) {
     assert.equal(server.exitCode, null);
     try {
       const response = await fetch(origin + "/", { signal: AbortSignal.timeout(5000) });

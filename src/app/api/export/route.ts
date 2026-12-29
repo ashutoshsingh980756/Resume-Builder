@@ -18,13 +18,20 @@ export function POST(request: Request) {
     const draft = await getResume(userId, body.id);
     if (!draft) return error(404, "Résumé unavailable.");
     if (draft.version !== body.version) return error(409, "Reload the latest version before downloading.");
-    if (rendering) return error(503, "Export busy. Try again shortly.");
-    rendering = true;
+    const isPdf = body.format === "pdf";
+    if (isPdf && rendering) return error(503, "Export busy. Try again shortly.");
+    if (isPdf) rendering = true;
     try {
       const bytes = await (body.format === "pdf" ? pdf(draft) : word(draft));
       return new Response(new Uint8Array(bytes), { headers: {
         "Content-Type": types[body.format], "Content-Disposition": "attachment; filename=resume." + body.format,
       } });
-    } finally { rendering = false; }
+    } catch (cause) {
+      // Never log résumé content, account identifiers, or the raw exception.
+      console.error("Export generation failed", body.format, cause instanceof Error ? cause.name : "Unknown");
+      return error(500, "Could not generate the requested document.");
+    } finally {
+      if (isPdf) rendering = false;
+    }
   });
 }

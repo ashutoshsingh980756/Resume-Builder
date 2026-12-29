@@ -16,6 +16,7 @@
     "test:browser": "node --test tests/browser.mjs",
     "test:headers": "node tests/hosted-headers.mjs",
     "test:ui": "node --test tests/ui.mjs",
+    "test:dev-export": "node scripts/export-css.mjs && node --test tests/dev-export.mjs",
     "test:print": "node --test tests/print.mjs",
     "test:compatibility": "node --test tests/compatibility.mjs"
   },
