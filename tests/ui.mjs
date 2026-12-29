@@ -160,8 +160,11 @@ test("keyboard flow, reflow and synthetic screen samples", { timeout: 120000 }, 
   const button = name => page.getByRole("button", { name, exact: true });
   await page.getByRole("button", { name: "List", pressed: true }).waitFor();
   await button("Save a job").click();
+  await page.locator('input[name="company"]:focus').waitFor();
   await page.getByLabel("Company").fill("Orchard Studio");
-  await page.getByLabel("Role", { exact: true }).fill("Product designer");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("Product designer");
+  assert.equal(await page.getByLabel("Role", { exact: true }).inputValue(), "Product designer");
   assert.equal(await page.getByLabel("Submitted résumé").count(), 0);
   await button("Save job").click();
   await page.getByText("Orchard Studio · Saved").waitFor();

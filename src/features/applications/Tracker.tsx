@@ -52,7 +52,6 @@ export default function Tracker({ initial, resumes, owner }: { initial: Entry[];
     setMessage("");
     setStage(status);
     setEditing(entry);
-    requestAnimationFrame(() => document.getElementById("company")?.focus());
   }
 
   async function write(method: string, data: object) {
@@ -122,7 +121,7 @@ export default function Tracker({ initial, resumes, owner }: { initial: Entry[];
     {editing ? <form onSubmit={submit}>
       <fieldset disabled={busy} className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 sm:grid-cols-2">
         <legend className="px-2 font-semibold">{current ? "Edit application" : "New application"}</legend>
-        <label className="min-w-0">Company<input id="company" className="field-control" name="company" required maxLength={180} defaultValue={current?.company} /></label>
+        <label className="min-w-0">Company<input autoFocus className="field-control" name="company" required maxLength={180} defaultValue={current?.company} /></label>
         <label className="min-w-0">Role<input className="field-control" name="role" required maxLength={180} defaultValue={current?.role} /></label>
         <label>Status<select name="status" className="field-control" value={stage} onChange={event => setStage(event.target.value as Entry["status"])}>
           {statuses.filter(status => !current?.submitted || status !== "Saved").map(status => <option key={status}>{status}</option>)}
