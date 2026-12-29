@@ -290,7 +290,8 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.getByText("Preview letter").click();
   await page.locator(".resume-sheet").getByText(/Designer position/).waitFor();
   await page.getByText("Save application").click();
-  await page.getByText(/Upcoming/).waitFor();
+  // The open form also says "Upcoming reminders". Wait for the persisted card.
+  await page.getByRole("listitem").filter({ hasText: "Example Studio" }).getByText(/^Upcoming ·/).waitFor();
   await page.goto("/dashboard");
   const reminder = page.getByRole("link", { name: /Designer · Example Studio/ });
   await reminder.waitFor();
