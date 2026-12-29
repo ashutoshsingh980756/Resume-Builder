@@ -6,7 +6,8 @@ import { resolveTemplate } from "../catalog";
 import type { Resume } from "../schema";
 
 export default function ResumeViewer({ template, data }: { template?: string | null; data: Resume }) {
-  const layout = templateRegistry[resolveTemplate(template)];
+  const templateId = resolveTemplate(template);
+  const layout = templateRegistry[templateId];
   const visible = {
     ...data,
     skills: data.skills.filter(skill => skill.trim()),
@@ -31,7 +32,7 @@ export default function ResumeViewer({ template, data }: { template?: string | n
     return <History key={kind} kind={kind} data={visible} {...layout} />;
   });
   return <div className="font-document resume-sheet" data-font={data.design?.font} data-size={data.design?.size}
-    data-accent={data.design?.accent} data-spacing={data.design?.spacing}>
+    data-template={templateId} data-accent={data.design?.accent} data-spacing={data.design?.spacing}>
     <div className={layout.page}>
       <Header className={layout.header}>
         <Contact {...props} />

@@ -47,6 +47,22 @@ test("keyboard flow, reflow and synthetic screen samples", { timeout: 120000 }, 
   };
   page.on("request", onRequest);
   await check("home", "/", "Live preview");
+  const sheet = page.locator(".resume-sheet").first();
+  for (const [layout, selector, property] of [
+    ["Modern", "aside", "backgroundColor"],
+    ["Classic", "header h1", "color"],
+    ["Creative", "header", "backgroundColor"],
+  ]) {
+    await page.getByRole("button", { name: layout, exact: true }).click();
+    for (const name of ["Blue", "Navy", "Plum", "Rust", "Forest", "Teal"]) {
+      const swatch = page.getByRole("button", { name, exact: true });
+      await swatch.click();
+      const expected = await swatch.locator("span").evaluate(el => getComputedStyle(el).backgroundColor);
+      const actual = await sheet.locator(selector).evaluate((el, key) => getComputedStyle(el)[key], property);
+      assert.equal(actual, expected, layout + " " + name);
+      assert.equal(await sheet.locator("section h2").first().evaluate(el => getComputedStyle(el).color), expected);
+    }
+  }
   await page.getByRole("button", { name: /Job matching/ }).click();
   await page.getByText("Sample · Job matching").waitFor();
   await page.getByRole("button", { name: /AI writing/ }).click();
