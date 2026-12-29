@@ -1,12 +1,16 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // A production build must never replace chunks used by the running dev server.
+  distDir: process.env.NODE_ENV === "development" ? ".next-dev" : ".next",
   webpack(config, { dev, isServer, nextRuntime }) {
     if (!dev && isServer && nextRuntime === "nodejs") {
       config.resolveLoader.alias["next-app-loader"] = require.resolve("./scripts/page-policy.cjs");
     }
     return config;
   },
+  // The floating Next badge covers the mobile editor’s Content tab.
+  devIndicators: false,
   poweredByHeader: false,
   serverExternalPackages: ["playwright-core", "@sparticuz/chromium", "docx"],
   outputFileTracingIncludes: {

@@ -296,8 +296,14 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await reminder.waitFor();
   await other.goto("/dashboard");
   assert.equal(await other.getByText(/Example Studio/).count(), 0);
+  const destination = await reminder.getAttribute("href");
+  assert.match(destination, /^\/applications#application-[a-z0-9]+$/i);
   await reminder.click();
-  await page.locator("li:target").filter({ hasText: "Example Studio" }).waitFor();
+  await page.waitForURL(new URL(destination, origin).href);
+  // The board can replace the initial list after the browser resolves :target.
+  const card = page.locator("li" + new URL(page.url()).hash + ":focus");
+  await card.filter({ hasText: "Example Studio" }).waitFor();
+  assert.ok(await card.evaluate(el => el.getBoundingClientRect().top < innerHeight && el.getBoundingClientRect().bottom > 0));
   await page.reload();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   assert.equal(await page.getByLabel("Private notes").inputValue(), "Call the recruiter");

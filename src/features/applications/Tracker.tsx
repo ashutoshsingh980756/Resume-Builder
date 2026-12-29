@@ -96,7 +96,7 @@ export default function Tracker({ initial, resumes, owner }: { initial: Entry[];
 
   function card(row: Entry) {
     return <li key={row.id} id={"application-" + row.id} tabIndex={-1}
-      className="flex min-w-0 scroll-mt-24 flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4 target:ring-2 target:ring-brand">
+      className="flex min-w-0 scroll-mt-24 flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4 target:ring-2 target:ring-brand focus:ring-2 focus:ring-brand">
       <div className="min-w-0 [overflow-wrap:anywhere]">
         <h3 className="text-base font-semibold">{row.role}</h3>
         <p className="mt-1 text-sm text-muted">{row.company} · {row.status}</p>
