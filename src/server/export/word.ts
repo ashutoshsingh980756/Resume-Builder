@@ -2,17 +2,20 @@ import { Document, ExternalHyperlink, HeadingLevel, Packer, Paragraph, TextRun }
 import type { SavedResume } from "@/features/resume/schema";
 import { templateRegistry } from "@/features/resume/templates";
 import { sectionOrder, titles } from "@/features/resume/sections";
+import { accentColor } from "@/features/resume/accents";
 import { paperFor } from "@/features/resume/design";
 
 export function word({ content: data, templateId }: SavedResume) {
   const layout = templateRegistry[templateId];
+  const accent = accentColor(data.design?.accent)?.slice(1);
   const paragraphs: Paragraph[] = [];
   function add(text = "", heading?: typeof HeadingLevel[keyof typeof HeadingLevel]) {
+    const color = heading === HeadingLevel.HEADING_1 ? accent : undefined;
     for (const line of text.split("\n")) {
       if (!line.trim()) continue;
       const children = line.split(/(https?:\/\/[^\s]+|[^\s@]+@[^\s@]+)/gi).filter(Boolean).map(part => {
         const url = /^https?:\/\//i.test(part) ? part : /^[^\s@]+@[^\s@]+$/.test(part) ? "mailto:" + part : "";
-        return url ? new ExternalHyperlink({ link: url, children: [new TextRun({ text: part, style: "Hyperlink" })] }) : new TextRun(part);
+        return url ? new ExternalHyperlink({ link: url, children: [new TextRun({ text: part, style: "Hyperlink" })] }) : new TextRun({ text: part, color });
       });
       paragraphs.push(new Paragraph({ children, heading, keepNext: !!heading, spacing: { after: 100 } }));
     }

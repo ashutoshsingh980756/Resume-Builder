@@ -1,6 +1,6 @@
 import { defaults, designSchema, type Design } from "../design";
 
-const labels = { font: "Font", size: "Body size", accent: "Heading color", margin: "A4 margins", spacing: "Section spacing" };
+const labels = { font: "Font", size: "Body size", accent: "Accent color", margin: "A4 margins", spacing: "Section spacing" };
 
 export default function DesignControls({ value = defaults, onChange }: {
   value?: Design; onChange: (next?: Design) => void;

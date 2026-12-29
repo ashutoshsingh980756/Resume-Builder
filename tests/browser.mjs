@@ -186,7 +186,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.getByLabel("Projects", { exact: true }).fill("Open Ledger");
   await page.getByRole("button", { name: "Move Projects up" }).press("Enter");
   await page.getByRole("button", { name: "Design", exact: true }).click();
-  await page.getByLabel("Heading color").selectOption("Forest");
+  await page.getByLabel("Accent color").selectOption("Forest");
   await page.getByLabel("A4 margins").selectOption("Wide");
   for (const id of ["developer", "graduate", "compact", "minimal", "executive", "modern", "developer"]) {
     await layout.selectOption(id);
@@ -210,6 +210,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.getByRole("button", { name: "Design", exact: true }).click();
   assert.equal(await page.getByLabel("A4 margins").inputValue(), "Wide");
   await page.getByRole("button", { name: "Reset design" }).click();
+  assert.equal(await page.locator(".resume-sheet").first().getAttribute("data-accent"), null);
   await page.getByText("Saved", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Job review" }).click();
   await page.getByLabel("Job posting").fill("Ledger");
@@ -537,5 +538,5 @@ test("guest design choice survives password login, save and reload", { timeout: 
   await page.reload();
   await page.getByRole("button", { name: "Design", exact: true }).click();
   assert.equal(await page.getByRole("combobox", { name: "Template", exact: true }).inputValue(), "creative");
-  assert.equal(await page.getByRole("combobox", { name: "Heading color" }).inputValue(), "Plum");
+  assert.equal(await page.getByRole("combobox", { name: "Accent color" }).inputValue(), "Plum");
 });

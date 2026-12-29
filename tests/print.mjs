@@ -64,9 +64,11 @@ test("print each template from edit and preview", { timeout: 240000 }, async t =
     await page.setViewportSize({ width: 1280, height: 800 });
     return bytes;
   }
+  const { defaults } = loadTypeScript("../src/features/resume/design.ts");
   for (const templateId of loadTypeScript("../src/features/resume/catalog.ts").templateIds) {
     for (const count of [1, 15]) {
       const content = {
+        ...(count === 1 ? { design: { ...defaults, accent: "Plum" } } : {}),
         projects: "Sample project", name: "Taylor García & Co", email: "taylor@example.com", phone: "", address: "Pune",
         summary: "Product engineer building accessible software.", skills: ["Design", "Testing"],
         experience: Array.from({ length: count }, (_, i) => ({
@@ -84,6 +86,7 @@ test("print each template from edit and preview", { timeout: 240000 }, async t =
           const bytes = await res.body();
           const parts = unzipSync(bytes);
           const xml = strFromU8(parts["word/document.xml"]);
+          assert.equal(/<w:color w:val="682C5B"/i.test(xml), count === 1, templateId + " Word accent");
           assert.ok(xml.includes("Taylor García &amp; Co") && xml.includes("Position " + count));
           assert.ok(strFromU8(parts["word/_rels/document.xml.rels"]).includes("mailto:taylor@example.com"));
         } else {
@@ -112,6 +115,8 @@ test("print each template from edit and preview", { timeout: 240000 }, async t =
         assert.equal(await output.getByText("Resume Builder", { exact: true }).count(), 0);
         assert.equal(await output.getByText("Sample project").count(), 1);
         assert.equal(await output.locator("h3").count(), count + 1);
+        const headingColor = await output.locator("section h2").first().evaluate(el => getComputedStyle(el).color);
+        assert.equal(headingColor === "rgb(104, 44, 91)", count === 1, templateId + " print accent");
         const name = [templateId, count, mode].join("-");
         const pdf = await output.pdf({ path: "print-samples/" + name + ".pdf", preferCSSPageSize: true, printBackground: true });
         const pages = pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length;

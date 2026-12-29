@@ -4,7 +4,7 @@ import HeroSection from "../heroSection";
 describe("Hero section", () => {
   it("renders the hero section", () => {
     render(<HeroSection signedIn={false} />);
-    expect(screen.getByText("Modern template with Teal headings")).toBeInTheDocument();
+    expect(screen.getByText("Modern template with Teal accents")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Build a résumé for your next job." }),
     ).toBeInTheDocument();
@@ -28,5 +28,5 @@ it("carries a guest’s selection into login without including sample content", 
   fireEvent.click(screen.getByRole("button", { name: "Plum" }));
   const link = screen.getByRole("link", { name: "Use this design" });
   expect(link).toHaveAttribute("href", "/login?next=%2Fresumes%2Fnew%3Ftemplate%3Dcreative%26accent%3DPlum");
-  expect(screen.getByRole("status")).toHaveTextContent("Creative template with Plum headings");
+  expect(screen.getByRole("status")).toHaveTextContent("Creative template with Plum accents");
 });
