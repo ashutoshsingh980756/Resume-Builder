@@ -38,25 +38,18 @@
 .resume-sheet:is([data-font="Sans"],[data-font="Serif"],[data-font="Mono"]) :is(h1,h2,h3,p) { font-family: inherit; }
 .resume-sheet[data-size="Small"] > div { font-size: 14px; }
 .resume-sheet[data-size="Large"] > div { font-size: 18px; }
-.resume-sheet[data-accent="Teal"] { --ink: #126d72; }
-.resume-sheet[data-accent="Blue"] { --ink: #195cba; }
-.resume-sheet[data-accent="Rust"] { --ink: #a94d3d; }
-.resume-sheet[data-accent="Navy"] { --ink: #193454; }
-.resume-sheet[data-accent="Forest"] { --ink: #115740; }
-.resume-sheet[data-accent="Plum"] { --ink: #682c5b; }
-.resume-sheet[data-accent="Charcoal"] { --ink: #292929; }
 /* Keep the original template palette until an accent is explicitly selected. */
 .resume-sheet[data-accent]:not([data-accent="Default"]) {
-  & section h2 { color: var(--ink); border-color: currentColor; }
-  & aside { background-color: var(--ink); }
+  & section h2 { color: var(--resume-accent); border-color: currentColor; }
+  & aside { background-color: var(--resume-accent); }
   & aside h2 { border-color: rgb(255 255 255 / 45%); }
-  &[data-template="classic"] header h1 { color: var(--ink); }
+  &[data-template="classic"] header h1 { color: var(--resume-accent); }
   &[data-template="creative"] {
-    & header { background: var(--ink); }
-    & section > div { border-color: var(--ink); }
-    & section span {
-      background-color: color-mix(in srgb, var(--ink) 9%, white);
-      color: var(--ink);
+    & header { background: var(--resume-accent); }
+    & section > div { border-color: var(--resume-accent); }
+    & section > div > span {
+      background-color: color-mix(in srgb, var(--resume-accent) 9%, white);
+      color: var(--resume-accent);
     }
   }
 }

@@ -210,6 +210,7 @@ test("private résumé lifecycle in Chromium", { timeout: 120000 }, async t => {
   await page.getByRole("button", { name: "Design", exact: true }).click();
   assert.equal(await page.getByLabel("A4 margins").inputValue(), "Wide");
   await page.getByRole("button", { name: "Reset design" }).click();
+  assert.equal(await page.locator(".resume-sheet").first().getAttribute("data-accent"), null);
   await page.getByText("Saved", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Job review" }).click();
   await page.getByLabel("Job posting").fill("Ledger");

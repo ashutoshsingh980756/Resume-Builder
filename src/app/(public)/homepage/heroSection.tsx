@@ -5,17 +5,18 @@ import { ArrowRight, Check, Palette, Upload } from "lucide-react";
 import { ActionLink } from "@/components/ui/Action";
 import { authPath } from "@/features/auth/auth-paths";
 import { catalog, type TemplateId } from "@/features/resume/catalog";
+import { accentColors } from "@/features/resume/accents";
 import { defaults } from "@/features/resume/design";
 import ScaledSample from "@/features/resume/components/ScaledSample";
 import ResumeViewer from "@/features/resume/components/ResumeViewer";
 import TemplateThumbnail from "@/features/resume/library/TemplateThumbnail";
 import { resumeMockData } from "@/features/resume/sample";
 
-const colors = { Teal: "#126d72", Blue: "#195cba", Navy: "#193454", Plum: "#682c5b", Rust: "#a94d3d", Forest: "#115740" };
+const colors = ["Teal", "Blue", "Navy", "Plum", "Rust", "Forest"] as const;
 
 export default function HeroSection({ signedIn }: { signedIn: boolean }) {
   const [template, choose] = useState<TemplateId>("modern");
-  const [accent, tint] = useState<keyof typeof colors>("Teal");
+  const [accent, tint] = useState<typeof colors[number]>("Teal");
   const destination = (path: string) => signedIn ? path : authPath("/login", path);
   return (
     <section className="page-width grid items-center gap-8 py-9 lg:grid-cols-[.94fr_1.06fr] lg:gap-12 lg:py-14">
@@ -46,15 +47,15 @@ export default function HeroSection({ signedIn }: { signedIn: boolean }) {
               {(["modern","classic","creative"] as const).map(id => (
                 <button key={id} aria-pressed={id === template} onClick={() => choose(id)}
                   className="flex min-h-11 flex-col items-center justify-center gap-2 rounded-lg border border-transparent px-2 py-2 text-xs font-medium hover:bg-mint aria-pressed:border-teal aria-pressed:bg-mint aria-pressed:text-teal">
-                  <span className="hidden h-16 sm:block"><TemplateThumbnail template={id} color={colors[accent]} /></span>{catalog[id].name}
+                  <span className="hidden h-16 sm:block"><TemplateThumbnail template={id} color={accentColors[accent]} /></span>{catalog[id].name}
                 </button>
               ))}
             </div>
             <div role="group" aria-label="Accent color" className="flex flex-wrap justify-center">
-              {(Object.keys(colors) as (keyof typeof colors)[]).map(name => (
+              {colors.map(name => (
                 <button key={name} title={name} aria-label={name} aria-pressed={name === accent}
                   onClick={() => tint(name)} className="grid size-10 place-items-center rounded-full sm:size-8">
-                  <span style={{ background: colors[name] }} className="grid size-6 place-items-center rounded-full text-white">
+                  <span style={{ background: accentColors[name] }} className="grid size-6 place-items-center rounded-full text-white">
                     {name === accent && <Check size={16} aria-hidden />}
                   </span>
                 </button>

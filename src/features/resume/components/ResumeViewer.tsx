@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+import { accentColor } from "../accents";
 import { Contact, Summary, Skills } from "./templates/Sections";
 import { History } from "./templates/History";
 import { sectionOrder, titles } from "../sections";
@@ -8,6 +10,7 @@ import type { Resume } from "../schema";
 export default function ResumeViewer({ template, data }: { template?: string | null; data: Resume }) {
   const templateId = resolveTemplate(template);
   const layout = templateRegistry[templateId];
+  const color = accentColor(data.design?.accent);
   const visible = {
     ...data,
     skills: data.skills.filter(skill => skill.trim()),
@@ -32,6 +35,7 @@ export default function ResumeViewer({ template, data }: { template?: string | n
     return <History key={kind} kind={kind} data={visible} {...layout} />;
   });
   return <div className="font-document resume-sheet" data-font={data.design?.font} data-size={data.design?.size}
+    style={color ? { "--resume-accent": color } as CSSProperties : undefined}
     data-template={templateId} data-accent={data.design?.accent} data-spacing={data.design?.spacing}>
     <div className={layout.page}>
       <Header className={layout.header}>
